@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Kinergy · Simulador comercial de energía</title>
+<style>*{box-sizing:border-box}
+:root{--navy:#10293f;--ink:#10263b;--muted:#52677a;--teal:#007c72;--mint:#53ead2;--amber:#ffbc5f;--ochre:#a25806;--line:#dce4e9;--bg:#f3f6f8}
+html{background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.04em}h1{font-size:clamp(24px,2.2vw,34px);line-height:1.15}h2{font-size:19px}h3{font-size:16px}p{line-height:1.5;margin:9px 0}button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer;font-weight:600;border:0;border-radius:8px;background:transparent;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #22a69877;outline-offset:2px}
+button:hover{background:#edf3f4;color:var(--teal)}button:disabled{opacity:.5;cursor:default}
+svg{display:block}button svg{width:17px;height:17px;flex:none}button span{margin-left:-3px}
+.solid{background:var(--navy);color:white;padding:11px 16px}.solid:hover,.primary:hover{background:#155465;color:white}
+.primary{background:var(--teal);color:white;min-height:40px}
+.flex,.brand,.presets,.heading,.actions,.seg,.legend{display:flex;align-items:center;gap:12px}.flex{justify-content:space-between}.wrap{max-width:1490px;width:93%;margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}header .wrap{min-height:68px}
+.brand{font-size:19px;font-weight:850;letter-spacing:.055em;gap:8px}.brand span{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0;margin-left:12px;padding-left:19px;border-left:1px solid var(--line)}.brand svg{width:33px}
+.head{padding:26px 0 10px}.kicker,.micro{font-size:11px;font-weight:750;text-transform:uppercase;color:var(--teal);letter-spacing:.13em}.kicker{margin-bottom:6px}.badge{display:inline-block;background:#fff6e5;border:1px solid #f5d69e;color:#905111;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:650}
+.presets{gap:7px}.presets select,.presets button{border:1px solid #d2dce3;background:#fff;min-height:39px}.presets select{width:216px}.presets button{padding:9px}
+nav{display:flex;border-bottom:1px solid #d7e0e7;gap:31px;margin:0 0 19px}nav button{border-radius:0;border-bottom:3px solid transparent;color:var(--muted);padding:14px 1px 12px;font-size:14px}
+nav button.on{color:var(--teal);border-color:var(--teal)}nav button:hover{background:transparent}
+#workspace.split,.offerGrid{display:grid;grid-template-columns:minmax(0,2.28fr) minmax(330px,1fr);gap:20px;align-items:start}
+.card,.dark,.metric{border-radius:16px;overflow:hidden;background:white;border:1px solid var(--line);padding:21px 24px;min-width:0}
+.dark{border:0;color:white;background:radial-gradient(ellipse at 21% 20%,#1a4e5c 0,transparent 49%),radial-gradient(ellipse at 82% 25%,#39404a,transparent 49%),linear-gradient(120deg,#081f33,#0b1d31);position:relative}
+.stack{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#hero{padding:0}.rig{width:100%;height:clamp(148px,13.5vw,212px);margin:5px auto -6px}
+.flow{stroke-dasharray:4 14;animation:pulse 1.35s linear infinite}@keyframes pulse{to{stroke-dashoffset:-36}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.splitCosts{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:0 0 18px}
+.splitCosts>div+div{border-left:1px solid #ffffff29}.splitCosts h3,.legend,.tech{display:flex;align-items:center;gap:8px}
+.splitCosts h3{justify-content:center;letter-spacing:0;font-size:14px;color:var(--mint)}.splitCosts>div+div h3{color:var(--amber)}
+.splitCosts strong{display:block;font-size:clamp(26px,2.65vw,42px);letter-spacing:-.043em;line-height:1.21;margin:3px 0}
+.sub{font-size:13px;color:#c1d2df}.verdict{background:#04172880;border-top:1px solid #ffffff1c;padding:14px 25px;align-items:center}
+.verdict b{font-size:20px;letter-spacing:-.025em;color:var(--mint)}.verdict.d b{color:var(--amber)}.verdict .sub{text-align:right}
+i.dot{width:9px;height:9px;display:inline-block;background:currentColor;border-radius:50%;flex:none}.teal,.h{color:var(--teal)}.ochre,.d{color:var(--ochre)}
+.seg{padding:3px;gap:1px;background:#eff3f6;border-radius:8px;flex-shrink:0}.seg button{color:var(--muted);font-size:12px;padding:6px 10px;border-radius:6px}.seg .on{background:#fff;box-shadow:0 1px 4px #19304720;color:var(--ink)}
+.legend{font-weight:600;color:var(--muted);font-size:12px;gap:16px;margin:9px 0 3px}.tech{gap:6px}
+#chart{position:relative}.graph{width:100%;overflow:visible;display:block}.curve{height:185px}
+.graph text{font:12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#52677a}
+#readout{min-height:20px;margin-top:4px}.muted,small,footer,.hint{color:var(--muted);font-size:13px;line-height:1.5}small,.hint{font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:17px 18px}.metric strong{display:block;font-size:clamp(17px,1.55vw,24px);letter-spacing:-.035em;margin:7px 0}.metric span{font-size:13px;font-weight:600}
+.metrics .metric small{display:block}.metric em{font-weight:600;font-style:normal}
+aside h2{font-size:19px}aside .flex>button{color:var(--teal);padding:6px 0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.num{display:flex;gap:6px;align-items:center;justify-content:flex-end;white-space:nowrap;background:#f4f7f9;border:1px solid #d6e0e7;border-radius:7px;min-width:0;padding:0 8px}
+.num span{font-size:12px;color:var(--muted)}.num input{font-weight:650;border:0;min-width:0;width:100%;text-align:right;padding:7px 0;appearance:textfield;background:transparent;border-radius:3px}
+.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{appearance:none;margin:0}.num:has(input:invalid){border-color:#c43e30;background:#fff3ee}
+label,.label{font-size:13px;line-height:1.35;font-weight:550}.slide{margin-top:18px}.slide label{display:flex;justify-content:space-between;align-items:center;gap:8px}.slide .num{width:116px;flex:none}
+input[type=range]{width:100%;height:18px;margin:7px 0 0;cursor:pointer;appearance:none;background:transparent;display:block}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--fill,var(--teal)) var(--progress),#dce4eb var(--progress));height:5px;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{margin-top:-5.5px;height:16px;width:16px;border:2px solid var(--fill,var(--teal));background:white;border-radius:50%;appearance:none;box-shadow:0 1px 3px #132a4229}
+input[type=range]::-moz-range-track{height:5px;background:#dce4eb}input[type=range]::-moz-range-progress{background:var(--teal);height:5px}
+.bounds{display:flex;justify-content:space-between;color:#627589;font-size:11px;margin-top:0}
+aside .fields{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}
+.wash{background:#eaf7f4;color:#155954;padding:14px 15px;border-radius:10px;font-size:13px;line-height:1.55;margin-top:16px}.wash strong{font-size:18px;letter-spacing:-.03em}
+aside p{margin:12px 0 0}.link{color:var(--teal);padding-left:0}
+#terrain{position:relative;margin-top:13px}#terrain svg{touch-action:none;cursor:crosshair;user-select:none}
+#mapRead{font-size:14px;padding-top:12px;flex-wrap:wrap}#mapRead strong{font-size:18px}
+#corridor{padding:27px 28px;background:radial-gradient(ellipse at 80% 0,#1b4e5b,transparent 65%),#0c2339}
+#corridor .micro{color:var(--mint)}#corridor h2{font-size:27px;margin:12px 0}
+.bandStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.bandStats strong{display:block;font-size:clamp(17px,1.7vw,26px);letter-spacing:-.035em;margin:4px 0}
+#corridor p{line-height:1.5;color:#e3edf5}.inverse{background:#ffffff13;border:1px solid #ffffff30;color:#fff}
+#neg .fields,.padtop{margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}td,th{text-align:right;border-bottom:1px solid #e4eaef;padding:10px 4px}td:first-child,th:first-child{text-align:left}
+td .num{max-width:170px;margin-left:auto}th{font-weight:650;color:var(--muted)}tr:last-child td{border-bottom:0}
+.total{font-weight:700;background:#eef6f6}.total td{padding:12px 5px}
+#costs .fields,.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.dual{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+input[type=text],textarea{background:#f7f9fb;border:1px solid #d7e0e7;border-radius:7px;padding:9px;width:100%;margin:6px 0 12px;resize:vertical}
+#data h2{margin-bottom:14px}#data h3{margin-top:22px}.note{border:1px solid #efd69e;background:#fffaef;border-radius:10px;padding:12px 14px;color:#844512;font-size:13px;line-height:1.5}
+#error{background:#fff1e8;color:#993c1b;padding:14px;border:1px solid #f5ccb6;border-radius:12px;margin-bottom:14px}
+footer{padding:20px 0 28px;margin-top:20px;border-top:1px solid var(--line);font-size:12px}
+dialog{margin:auto;border:0;border-radius:15px;padding:24px;max-width:min(540px,92vw);width:100%;color:inherit;box-shadow:0 12px 60px #001f3350}dialog::backdrop{background:#061c30a8}dialog p{margin:14px 0}.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+#inside>*{overflow-wrap:anywhere}
+[hidden],#print{display:none!important}
+@media(max-width:1100px){.wrap{width:95%}#workspace.split,.offerGrid{gap:13px;grid-template-columns:minmax(0,2.1fr) minmax(310px,1fr)}.card{padding:17px}.metric{padding:15px}.metrics{gap:8px}.verdict{padding:13px 18px}.verdict b{font-size:17px}.heading{gap:8px}.brand span{margin-left:4px;padding-left:12px}.actions{gap:4px}.slide{margin-top:14px}}
+@media(max-width:870px){.brand span{display:none}#workspace.split,.offerGrid,.dual{grid-template-columns:minmax(0,1fr)}.heading{flex-wrap:wrap}#control,#neg{display:grid;grid-template-columns:1fr 1fr;gap:12px}aside .slide{margin:0}aside .full,aside .fields,aside h2,aside p,aside .wash{grid-column:1/-1;margin:0}#costs .fields,.four{grid-template-columns:1fr 1fr}.rig{height:auto}.graph.curve{height:175px}nav{gap:22px}.head{padding-top:18px}}
+@media(max-width:640px){.wrap{width:94%}header .wrap{min-height:57px;gap:5px}.brand{font-size:15px;gap:4px}.brand svg{width:24px}.actions button span{display:none}.actions button{padding:9px 7px;gap:4px;font-size:12px}.actions button svg{width:14px}.actions{gap:0}.head{align-items:start;flex-direction:column;gap:10px}.presets{width:100%}.presets select{flex:1}.kicker{font-size:10px}h1{font-size:23px}.badge{font-size:10px;padding:4px 6px}nav{gap:6px;justify-content:space-between;margin-bottom:12px}nav button{font-size:11.5px;letter-spacing:-.02em;padding:9px 0}nav button svg{display:none}
+.card,.dark,.metric,#corridor{padding:14px;border-radius:12px}.stack{gap:11px}#control,#neg{display:block}aside .slide,aside .fields,aside p,aside .wash{margin-top:14px}.rig{margin:6px auto 2px}.splitCosts h3{font-size:12px}.splitCosts strong{font-size:23px}.sub{font-size:11px}.splitCosts{padding-bottom:12px}
+.verdict{padding:11px;gap:5px;flex-wrap:wrap}.verdict b{font-size:15px}.verdict .sub{font-size:11px}.metrics,.bandStats{grid-template-columns:1fr;gap:7px}.metric{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px}.metric strong{font-size:18px;margin:1px}.metric small{grid-column:1/-1}.flex{gap:6px}.card>.flex,#map .flex{flex-wrap:wrap}.card h2{font-size:16px}.seg button{font-size:11px;padding:6px}.legend{margin-top:12px}.muted,small{font-size:12px}td,th{font-size:12px;padding:8px 3px}.num{padding:0 4px;font-size:13px}.num span{font-size:11px}td .num{min-width:85px}td:first-child{overflow-wrap:anywhere}#corridor h2{font-size:23px}.bandStats>div{display:flex;align-items:center;justify-content:space-between}.bandStats{margin:10px 0}.bandStats strong{font-size:19px}footer{flex-direction:column;text-align:center}.graph.curve{height:168px}}
+@media(max-width:370px){.actions button svg{display:none}.splitCosts strong{font-size:20px}nav button{font-size:10px}.card{padding:10px}}
+@media print{#app,dialog{display:none!important}#print{display:block!important}html{background:#fff}}
+.stress{display:flex;align-items:center;gap:16px;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.stress h3{font-size:18px}.stress p{margin:6px 0;font-size:13px}.stress button{flex:none}.stress b{color:var(--teal)}#neg>.field{margin-top:16px}
+@media(max-width:870px){#neg>.field{align-self:center}#neg .slide{grid-column:1/-1}}
+@media(max-width:620px){.stress{display:block}.stress button{margin-top:8px}}
+@media(min-width:871px) and (max-height:850px){.head{padding:15px 0 6px}header .wrap{min-height:55px}nav{margin-bottom:12px}nav button{padding-top:10px;padding-bottom:9px}.rig{height:clamp(136px,12vw,173px)}.splitCosts strong{font-size:32px}.splitCosts{padding-bottom:10px}.verdict{padding:10px 18px}.stack{gap:12px}.card{padding:15px 19px}.slide{margin-top:11px}.curve{height:158px}aside .fields{padding-top:11px;margin-top:11px}.wash{margin-top:10px;padding:11px}#neg>.field{margin-top:10px}}
+
+</style></head>
+<body>
+<div id="app">
+<header><div class="wrap flex">
+<div class="brand"><svg viewBox="0 0 40 38" width="38" aria-hidden="true"><path fill="#0ca89b" d="M4 3h9v12L27 3h11L17 21H4z"/><path fill="#092946" d="M4 24h14l10-8 11 19H28l-6-9-9 9H4z"/></svg>KINERGY<span>Simulador comercial</span></div>
+<div class="actions">
+<input id="file" type="file" hidden accept=".xlsx,.json">
+<button id="open" data-icon="folder">Abrir<span> caso</span></button>
+<button id="save" data-icon="save">Guardar<span> caso</span></button>
+<button class="solid" id="report" data-icon="doc">Informe<span> cliente</span></button></div>
+</div></header>
+<main class="wrap">
+<div class="head flex"><div>
+<div class="kicker">Coste total de propiedad · TCO</div>
+<div class="heading"><h1>Hidrógeno frente a diésel</h1><span class="badge" id="badge">Ejemplo ficticio</span></div>
+</div>
+<div class="presets">
+<select id="preset" aria-label="Escenario de trabajo"><option value="intensive">Uso intensivo</option><option value="excel">Ejemplo del Excel</option><option value="backup">Respaldo ocasional</option><option id="custom" value="custom" disabled hidden>Mi caso</option></select>
+<button id="reset" data-icon="reset" title="Recuperar los valores iniciales del caso" aria-label="Restablecer caso"></button></div></div>
+<nav aria-label="Vistas del simulador"><button data-tab="compare" data-icon="bars">Comparativa</button><button data-tab="map" data-icon="map">Mapa de ahorro</button><button data-tab="offer" data-icon="lock">Oferta interna</button><button data-tab="data" data-icon="tune">Datos y método</button></nav>
+<div id="error" role="alert" hidden></div>
+<div id="workspace">
+<div id="compare" class="stack">
+<section id="hero" class="dark"></section>
+<section id="curves" class="card"><div class="flex"><h2 id="chartTitle">Coste acumulado</h2>
+<div class="seg"><button data-chart="line" class="on">Por año</button><button data-chart="detail">Por partida</button></div></div>
+<div id="chart"></div></section>
+<div class="metrics" id="metrics"></div>
+</div>
+<div id="map" class="stack" hidden>
+<section class="card">
+<div class="flex"><h2>¿Cuándo compensa el H₂?</h2>
+<div class="seg"><button data-axis="hours" class="on">Horas de uso</button><button data-axis="diesel">Precio diésel</button></div></div>
+<p id="mapHint" class="muted">Arrastra el punto para cambiar el caso. La línea separa las dos opciones.</p>
+<div id="terrain"></div><div id="mapRead" class="flex"></div>
+</section><div id="thresholds" class="metrics"></div>
+<section class="card" id="why"></section></div>
+<aside id="control" class="card"></aside>
+<div id="offer" hidden>
+<div class="offerGrid"><div class="stack"><section class="dark" id="corridor"></section>
+<section class="card" id="comparison"></section></div>
+<aside class="card" id="neg"></aside></div>
+<section class="card padtop" id="costs"></section></div>
+<div id="data" hidden></div>
+</div>
+<footer class="flex"><span>Kinergy &nbsp; · &nbsp; Simulador TCO &nbsp; / &nbsp; 1.0</span><span>Cálculo local · Guarda el caso antes de cerrar</span></footer>
+</main>
+</div>
+<div id="print"></div>
+<dialog id="dialog"><div class="flex"><h2 id="dialogTitle"></h2><button id="close" data-icon="x" aria-label="Cerrar"></button></div><div id="inside"></div></dialog>
+<script>/* fflate
+MIT License
+
+Copyright (c) 2020 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",function(e){return s(e,null)}).on("message",function(e){return s(null,e)}).on("exit",function(e){e&&!u&&s(Error("exited with code "+e),null)});return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate(function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Uint32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),a=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),s=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var a=new e(i[30]);for(o=1;o<30;++o)for(var s=i[o];s<i[o+1];++s)a[s]=s-i[o]<<5|o;return[i,a]},u=s(i,2),f=u[0],h=u[1];f[28]=258,h[258]=28;for(var c=s(o,0),l=c[0],p=c[1],v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>>2|(13107&g)<<2))>>>4|(3855&g)<<4))>>>8|(255&g)<<8)>>>1}var y=function(t,n,e){for(var i=t.length,o=0,a=new r(n);o<i;++o)t[o]&&++a[t[o]-1];var s,u=new r(n);for(o=0;o<n;++o)u[o]=u[o-1]+a[o-1]<<1;if(e){s=new r(1<<n);var f=15-n;for(o=0;o<i;++o)if(t[o])for(var h=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)s[v[l]>>>f]=h}else for(s=new r(i),o=0;o<i;++o)t[o]&&(s[o]=v[u[t[o]-1]++]>>>15-t[o]);return s},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var w=new n(32);for(d=0;d<32;++d)w[d]=5;var x=y(m,9,0),b=y(m,9,1),z=y(w,5,0),k=y(w,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},T=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},A=function(t){return(t+7)/8|0},E=function(t,i,o){(null==i||i<0)&&(i=0),(null==o||o>t.length)&&(o=t.length);var a=new(2==t.BYTES_PER_ELEMENT?r:4==t.BYTES_PER_ELEMENT?e:n)(o-i);return a.set(t.subarray(i,o)),a};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var D=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],C=function(t,n,r){var e=Error(n||D[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,C),!r)throw e;return e},U=function(t,r,e){var s=t.length;if(!s||e&&e.f&&!e.l)return r||new n(0);var u=!r||e,h=!e||e.i;e||(e={}),r||(r=new n(3*s));var c=function(t){var e=r.length;if(t>e){var i=new n(Math.max(2*e,t));i.set(r),r=i}},p=e.f||0,v=e.p||0,d=e.b||0,g=e.l,m=e.d,w=e.m,x=e.n,z=8*s;do{if(!g){p=S(t,v,1);var D=S(t,v+1,3);if(v+=3,!D){var U=t[(B=A(v)+4)-4]|t[B-3]<<8,I=B+U;if(I>s){h&&C(0);break}u&&c(d+U),r.set(t.subarray(B,I),d),e.b=d+=U,e.p=v=8*I,e.f=p;continue}if(1==D)g=b,m=k,w=9,x=5;else if(2==D){var F=S(t,v,31)+257,Z=S(t,v+10,15)+4,O=F+S(t,v+5,31)+1;v+=14;for(var G=new n(O),L=new n(19),N=0;N<Z;++N)L[a[N]]=S(t,v+3*N,7);v+=3*Z;var P=M(L),_=(1<<P)-1,q=y(L,P,1);for(N=0;N<O;){var B,H=q[S(t,v,_)];if(v+=15&H,(B=H>>>4)<16)G[N++]=B;else{var Y=0,j=0;for(16==B?(j=3+S(t,v,3),v+=2,Y=G[N-1]):17==B?(j=3+S(t,v,7),v+=3):18==B&&(j=11+S(t,v,127),v+=7);j--;)G[N++]=Y}}var R=G.subarray(0,F),J=G.subarray(F);w=M(R),x=M(J),g=y(R,w,1),m=y(J,x,1)}else C(1);if(v>z){h&&C(0);break}}u&&c(d+131072);for(var K=(1<<w)-1,Q=(1<<x)-1,V=v;;V=v){var W=(Y=g[T(t,v)&K])>>>4;if((v+=15&Y)>z){h&&C(0);break}if(Y||C(2),W<256)r[d++]=W;else{if(256==W){V=v,g=null;break}var X=W-254;W>264&&(X=S(t,v,(1<<(nt=i[N=W-257]))-1)+f[N],v+=nt);var $=m[T(t,v)&Q],tt=$>>>4;if($||C(3),v+=15&$,J=l[tt],tt>3){var nt=o[tt];J+=T(t,v)&(1<<nt)-1,v+=nt}if(v>z){h&&C(0);break}u&&c(d+131072);for(var rt=d+X;d<rt;d+=4)r[d]=r[d-J],r[d+1]=r[d+1-J],r[d+2]=r[d+2-J],r[d+3]=r[d+3-J];d=rt}}e.l=g,e.p=V,e.b=d,e.f=p,g&&(p=1,e.m=w,e.d=m,e.n=x)}while(!p);return d==r.length?r:E(r,0,d)},I=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>>8,t[e+2]|=r>>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var a=i.length,s=i.slice();if(!a)return[q,0];if(1==a){var u=new n(i[0].s+1);return u[i[0].s]=1,[u,1]}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],h=i[1],c=0,l=1,p=2;for(i[0]={s:-1,f:f.f+h.f,l:f,r:h};l!=a-1;)f=i[i[c].f<i[p].f?c++:p++],h=i[c!=l&&i[c].f<i[p].f?c++:p++],i[l++]={s:-1,f:f.f+h.f,l:f,r:h};var v=s[0].s;for(o=1;o<a;++o)s[o].s>v&&(v=s[o].s);var d=new r(v+1),g=O(i[l-1],d,0);if(g>e){o=0;var y=0,m=g-e,w=1<<m;for(s.sort(function(t,n){return d[n.s]-d[t.s]||t.f-n.f});o<a;++o){var x=s[o].s;if(!(d[x]>e))break;y+=w-(1<<g-d[x]),d[x]=e}for(y>>>=m;y>0;){var b=s[o].s;d[b]<e?y-=1<<e-d[b]++-1:++o}for(;o>=0&&y;--o){var z=s[o].s;d[z]==e&&(--d[z],++y)}g=e}return[new n(d),g]},O=function(t,n,r){return-1==t.s?Math.max(O(t.l,n,r+1),O(t.r,n,r+1)):n[t.s]=r},G=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],a=1,s=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++a;else{if(!o&&a>2){for(;a>138;a-=138)s(32754);a>2&&(s(a>10?a-11<<5|28690:a-3<<5|12305),a=0)}else if(a>3){for(s(o),--a;a>6;a-=6)s(8304);a>2&&(s(a-3<<5|8208),a=0)}for(;a--;)s(o);a=1,o=t[u]}return[e.subarray(0,i),n]},L=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},N=function(t,n,r){var e=r.length,i=A(n+2);t[i]=255&e,t[i+1]=e>>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},P=function(t,n,e,s,u,f,h,c,l,p,v){I(n,v++,e),++u[256];for(var d=Z(u,15),g=d[0],b=d[1],k=Z(f,15),M=k[0],S=k[1],T=G(g),A=T[0],E=T[1],D=G(M),C=D[0],U=D[1],O=new r(19),P=0;P<A.length;++P)O[31&A[P]]++;for(P=0;P<C.length;++P)O[31&C[P]]++;for(var _=Z(O,7),q=_[0],B=_[1],H=19;H>4&&!q[a[H-1]];--H);var Y,j,R,J,K=p+5<<3,Q=L(u,m)+L(f,w)+h,V=L(u,g)+L(f,M)+h+14+3*H+L(O,q)+(2*O[16]+3*O[17]+7*O[18]);if(K<=Q&&K<=V)return N(n,v,t.subarray(l,l+p));if(I(n,v,1+(V<Q)),v+=2,V<Q){Y=y(g,b,0),j=g,R=y(M,S,0),J=M;var W=y(q,B,0);for(I(n,v,E-257),I(n,v+5,U-1),I(n,v+10,H-4),v+=14,P=0;P<H;++P)I(n,v+3*P,q[a[P]]);v+=3*H;for(var X=[A,C],$=0;$<2;++$){var tt=X[$];for(P=0;P<tt.length;++P)I(n,v,W[nt=31&tt[P]]),v+=q[nt],nt>15&&(I(n,v,tt[P]>>>5&127),v+=tt[P]>>>12)}}else Y=x,j=m,R=z,J=w;for(P=0;P<c;++P)if(s[P]>255){var nt;F(n,v,Y[257+(nt=s[P]>>>18&31)]),v+=j[nt+257],nt>7&&(I(n,v,s[P]>>>23&31),v+=i[nt]);var rt=31&s[P];F(n,v,R[rt]),v+=J[rt],rt>3&&(F(n,v,s[P]>>>5&8191),v+=o[rt])}else F(n,v,Y[s[P]]),v+=j[s[P]];return F(n,v,Y[256]),v+j[256]},_=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),q=new n(0),B=function(t,a,s,u,f,c){var l=t.length,v=new n(u+l+5*(1+Math.ceil(l/7e3))+f),d=v.subarray(u,v.length-f),g=0;if(!a||l<8)for(var y=0;y<=l;y+=65535){var m=y+65535;m>=l&&(d[g>>3]=c),g=N(d,g+1,t.subarray(y,m))}else{for(var w=_[a-1],x=w>>>13,b=8191&w,z=(1<<s)-1,k=new r(32768),M=new r(z+1),S=Math.ceil(s/3),T=2*S,D=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<T)&z},C=new e(25e3),U=new r(288),I=new r(32),F=0,Z=0,O=(y=0,0),G=0,L=0;y<l;++y){var B=D(y),H=32767&y,Y=M[B];if(k[H]=Y,M[B]=H,G<=y){var j=l-y;if((F>7e3||O>24576)&&j>423){g=P(t,d,0,C,U,I,Z,O,L,y-L,g),O=F=Z=0,L=y;for(var R=0;R<286;++R)U[R]=0;for(R=0;R<30;++R)I[R]=0}var J=2,K=0,Q=b,V=H-Y&32767;if(j>2&&B==D(y-V))for(var W=Math.min(x,j)-1,X=Math.min(32767,y),$=Math.min(258,j);V<=X&&--Q&&H!=Y;){if(t[y+J]==t[y+J-V]){for(var tt=0;tt<$&&t[y+tt]==t[y+tt-V];++tt);if(tt>J){if(J=tt,K=V,tt>W)break;var nt=Math.min(V,tt-2),rt=0;for(R=0;R<nt;++R){var et=y-V+R+32768&32767,it=et-k[et]+32768&32767;it>rt&&(rt=it,Y=et)}}}V+=(H=Y)-(Y=k[H])+32768&32767}if(K){C[O++]=268435456|h[J]<<18|p[K];var ot=31&h[J],at=31&p[K];Z+=i[ot]+o[at],++U[257+ot],++I[at],G=y+J,++F}else C[O++]=t[y],++U[t[y]]}}g=P(t,d,c,C,U,I,Z,O,L,y-L,g),!c&&7&g&&(g=N(d,g+1,q))}return E(v,0,u+A(g)+f)},H=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=H[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},j=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,a=0;a!=o;){for(var s=Math.min(a+2655,o);a<s;++a)i+=e+=r[a];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|t>>>8<<16|(255&(n%=65521))<<8|n>>>8}}},R=function(t,n,r,e,i){return B(t,null==n.level?6:n.level,null==n.mem?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):12+n.mem,r,e,!i)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),a=0;a<e.length;++a){var s=e[a],u=o[a];if("function"==typeof s){n+=";"+u+"=";var f=""+s;if(s.prototype)if(-1!=f.indexOf("[native code]")){var h=f.indexOf(" ",8)+1;n+=f.slice(h,f.indexOf("(",h))}else for(var c in n+=f,s.prototype)n+=";"+u+".prototype."+c+"="+s.prototype[c];else n+=f}else r[u]=s}return[n,r]},Q=[],V=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},W=function(n,r,e,i){var o;if(!Q[e]){for(var a="",s={},u=n.length-1,f=0;f<u;++f)a=(o=K(n[f],a,s))[0],s=o[1];Q[e]=K(n[u],a,s)}var h=J({},Q[e][1]);return(0,t.default)(Q[e][0]+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,V(h),i)},X=function(){return[n,r,e,i,o,a,f,l,b,k,v,D,y,M,S,T,A,E,C,U,At,it,ot]},$=function(){return[n,r,e,i,o,a,h,p,x,m,z,w,v,_,q,y,I,F,Z,O,G,L,N,P,A,E,B,R,kt,it]},tt=function(){return[pt,gt,lt,Y,H]},nt=function(){return[vt,dt]},rt=function(){return[yt,lt,j]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&t.size&&new n(t.size)},at=function(t,n,r,e,i,o){var a=W(r,e,i,function(t,n){a.terminate(),o(t,n)});return a.postMessage([t,n],n.consume?[t.buffer]:[]),function(){a.terminate()}},st=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){return t.push(n.data[0],n.data[1])}},ut=function(t,n,r,e,i){var o,a=W(t,e,i,function(t,r){t?(a.terminate(),n.ondata.call(n,t)):(r[1]&&a.terminate(),n.ondata.call(n,t,r[0],r[1]))});a.postMessage(r),n.push=function(t,r){n.ondata||C(5),o&&n.ondata(C(4,0,1),null,!!r),a.postMessage([t,o=r],[t.buffer])},n.terminate=function(){a.terminate()}},ft=function(t,n){return t[n]|t[n+1]<<8},ht=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ct=function(t,n){return ht(t,n)+4294967296*ht(t,n+4)},lt=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&lt(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||C(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=t[10]|2+(t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename&&t.filename.length+1||0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;t[0]=120,t[1]=e<<6|(e?32-2*e:1)},mt=function(t){(8!=(15&t[0])||t[0]>>>4>7||(t[0]<<8|t[1])%31)&&C(6,"invalid zlib data"),32&t[1]&&C(6,"invalid zlib data: preset dictionaries not supported")};function wt(t,n){return n||"function"!=typeof t||(n=t,t={}),this.ondata=n,t}var xt=function(){function t(t,n){n||"function"!=typeof t||(n=t,t={}),this.ondata=n,this.o=t||{}}return t.prototype.p=function(t,n){this.ondata(R(t,this.o,0,0,!n),n)},t.prototype.push=function(t,n){this.ondata||C(5),this.d&&C(4),this.d=n,this.p(t,n||!1)},t}();_e.Deflate=xt;var bt=function(){return function(t,n){ut([$,function(){return[st,xt]}],this,wt.call(this,t,n),function(t){var n=new xt(t.data);onmessage=st(n)},6)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[$],function(t){return it(kt(t.data[0],t.data[1]))},0,r)}function kt(t,n){return R(t,n||{},0,0)}_e.AsyncDeflate=bt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t){this.s={},this.p=new n(0),this.ondata=t}return t.prototype.e=function(t){this.ondata||C(5),this.d&&C(4);var r=this.p.length,e=new n(r+t.length);e.set(this.p),e.set(t,r),this.p=e},t.prototype.c=function(t){this.d=this.s.i=t||!1;var n=this.s.b,r=U(this.p,this.o,this.s);this.ondata(E(r,n,this.s.b),this.d),this.o=E(r,this.s.b-32768),this.s.b=this.o.length,this.p=E(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t){this.ondata=t,ut([X,function(){return[st,Mt]}],this,0,function(){var t=new Mt;onmessage=st(t)},7)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[X],function(t){return it(At(t.data[0],ot(t.data[1])))},1,r)}function At(t,n){return U(t,n)}_e.AsyncInflate=St,_e.inflate=Tt,_e.inflateSync=At;var Et=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,xt.call(this,t,n)}return t.prototype.push=function(t,n){xt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){this.c.p(t),this.l+=t.length;var r=R(t,this.o,this.v&&gt(this.o),n&&8,!n);this.v&&(pt(r,this.o),this.v=0),n&&(lt(r,r.length-8,this.c.d()),lt(r,r.length-4,this.l)),this.ondata(r,n)},t}();_e.Gzip=Et,_e.Compress=Et;var Dt=function(){return function(t,n){ut([$,tt,function(){return[st,xt,Et]}],this,wt.call(this,t,n),function(t){var n=new Et(t.data);onmessage=st(n)},8)}}();function Ct(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[$,tt,function(){return[Ut]}],function(t){return it(Ut(t.data[0],t.data[1]))},2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=R(t,n,gt(n),8),o=i.length;return pt(i,n),lt(i,o-8,r.d()),lt(i,o-4,e),i}_e.AsyncGzip=Dt,_e.AsyncCompress=Dt,_e.gzip=Ct,_e.compress=Ct,_e.gzipSync=Ut,_e.compressSync=Ut;var It=function(){function t(t){this.v=1,Mt.call(this,t)}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){var r=this.p.length>3?vt(this.p):4;if(r>=this.p.length&&!n)return;this.p=this.p.subarray(r),this.v=0}n&&(this.p.length<8&&C(6,"invalid gzip data"),this.p=this.p.subarray(0,-8)),Mt.prototype.c.call(this,n)},t}();_e.Gunzip=It;var Ft=function(){return function(t){this.ondata=t,ut([X,nt,function(){return[st,Mt,It]}],this,0,function(){var t=new It;onmessage=st(t)},9)}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[X,nt,function(){return[Ot]}],function(t){return it(Ot(t.data[0]))},3,r)}function Ot(t,r){return U(t.subarray(vt(t),-8),r||new n(dt(t)))}_e.AsyncGunzip=Ft,_e.gunzip=Zt,_e.gunzipSync=Ot;var Gt=function(){function t(t,n){this.c=j(),this.v=1,xt.call(this,t,n)}return t.prototype.push=function(t,n){xt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){this.c.p(t);var r=R(t,this.o,this.v&&2,n&&4,!n);this.v&&(yt(r,this.o),this.v=0),n&&lt(r,r.length-4,this.c.d()),this.ondata(r,n)},t}();_e.Zlib=Gt;var Lt=function(){return function(t,n){ut([$,rt,function(){return[st,xt,Gt]}],this,wt.call(this,t,n),function(t){var n=new Gt(t.data);onmessage=st(n)},10)}}();function Nt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[$,rt,function(){return[Pt]}],function(t){return it(Pt(t.data[0],t.data[1]))},4,r)}function Pt(t,n){n||(n={});var r=j();r.p(t);var e=R(t,n,2,4);return yt(e,n),lt(e,e.length-4,r.d()),e}_e.AsyncZlib=Lt,_e.zlib=Nt,_e.zlibSync=Pt;var _t=function(){function t(t){this.v=1,Mt.call(this,t)}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<2&&!n)return;this.p=this.p.subarray(2),this.v=0}n&&(this.p.length<4&&C(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=_t;var qt=function(){return function(t){this.ondata=t,ut([X,et,function(){return[st,Mt,_t]}],this,0,function(){var t=new _t;onmessage=st(t)},11)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),at(t,n,[X,et,function(){return[Ht]}],function(t){return it(Ht(t.data[0],ot(t.data[1])))},5,r)}function Ht(t,n){return U((mt(t),t.subarray(2,-4)),n)}_e.AsyncUnzlib=qt,_e.unzlib=Bt,_e.unzlibSync=Ht;var Yt=function(){function t(t){this.G=It,this.I=Mt,this.Z=_t,this.ondata=t}return t.prototype.push=function(t,r){if(this.ondata||C(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;if(this.p.length>2){var i=this,o=function(){i.ondata.apply(i,arguments)};this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(o):new this.Z(o),this.s.push(this.p,r),this.p=null}}},t}();_e.Decompress=Yt;var jt=function(){function t(t){this.G=Ft,this.I=St,this.Z=qt,this.ondata=t}return t.prototype.push=function(t,n){Yt.prototype.push.call(this,t,n)},t}();function Rt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&C(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n,r):Bt(t,n,r)}function Jt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?Ot(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=jt,_e.decompress=Rt,_e.decompressSync=Jt;var Kt=function(t,r,e,i){for(var o in t){var a=t[o],s=r+o,u=i;Array.isArray(a)&&(u=J(i,a[1]),a=a[0]),a instanceof n?e[s]=[a,u]:(e[s+="/"]=[new n(0),u],Kt(a,s,e,i))}},Qt="undefined"!=typeof TextEncoder&&new TextEncoder,Vt="undefined"!=typeof TextDecoder&&new TextDecoder,Wt=0;try{Vt.decode(q,{stream:!0}),Wt=1}catch(t){}var Xt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return[n,E(t,r-1)];i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},$t=function(){function t(t){this.ondata=t,Wt?this.t=new TextDecoder:this.p=q}return t.prototype.push=function(t,r){if(this.ondata||C(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&C(8),this.t=null));this.p||C(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Xt(e),o=i[0],a=i[1];r?(a.length&&C(8),this.p=null):this.p=a,this.ondata(o,r)},t}();_e.DecodeUTF8=$t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||C(5),this.d&&C(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Qt)return Qt.encode(t);var o=t.length,a=new n(t.length+(t.length>>1)),s=0,u=function(t){a[s++]=t};for(i=0;i<o;++i){if(s+5>a.length){var f=new n(s+8+(o-i<<1));f.set(a),a=f}var h=t.charCodeAt(i);h<128||r?u(h):h<2048?(u(192|h>>6),u(128|63&h)):h>55295&&h<57344?(u(240|(h=65536+(1047552&h)|1023&t.charCodeAt(++i))>>18),u(128|h>>12&63),u(128|h>>6&63),u(128|63&h)):(u(224|h>>12),u(128|h>>6&63),u(128|63&h))}return E(a,0,s)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Vt)return Vt.decode(t);var i=Xt(t),o=i[0];return i[1].length&&C(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ft(t,n+26)+ft(t,n+28)},an=function(t,n,r){var e=ft(t,n+28),i=ft(t,n+30),o=rn(t.subarray(n+46,n+46+e),!(2048&ft(t,n+8))),a=n+46+e,s=ht(t,n+20),u=r&&4294967295==s?sn(t,a,i):[s,ht(t,n+24),ht(t,n+42)],f=u[0],h=u[1],c=u[2];return[ft(t,n+10),f,h,o,a+i+ft(t,n+32),c]},sn=function(t,n,r){for(var e=n+r;1!=ft(t,n);n+=4+ft(t,n+2))n+4>e&&C(13);return[ct(t,n+12),ct(t,n+4),ct(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&C(9),n+=e+4}return n},fn=function(t,n,r,e,i,o,a,s){var u=e.length,f=r.extra,h=s&&s.length,c=un(f);lt(t,n,null!=a?33639248:67324752),n+=4,null!=a&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var l=new Date(null==r.mtime?Date.now():r.mtime),p=l.getFullYear()-1980;if((p<0||p>119)&&C(10),lt(t,n,p<<25|l.getMonth()+1<<21|l.getDate()<<16|l.getHours()<<11|l.getMinutes()<<5|l.getSeconds()>>>1),n+=4,-1!=o&&(lt(t,n,r.crc),lt(t,n+4,o<0?-o-2:o),lt(t,n+8,r.size)),lt(t,n+12,u),lt(t,n+14,c),n+=16,null!=a&&(lt(t,n,h),lt(t,n+6,r.attrs),lt(t,n+10,a),n+=14),t.set(e,n),n+=u,c)for(var v in f){var d=f[v],g=d.length;lt(t,n,+v),lt(t,n+2,g),t.set(d,n+4),n+=4+g}return h&&(t.set(s,n),n+=h),n},hn=function(t,n,r,e,i){lt(t,n,101010256),lt(t,n+8,r),lt(t,n+10,r),lt(t,n+12,e),lt(t,n+16,i)},cn=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||C(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=cn;var ln=function(){function t(t,n){var r=this;n||(n={}),cn.call(this,t),this.d=new xt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){cn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=ln;var pn=function(){function t(t,n){var r=this;n||(n={}),cn.call(this,t),this.d=new bt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){cn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||C(5),2&this.d)this.ondata(C(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,a=o&&nn(o),s=i!=t.filename.length||a&&o.length!=a.length,u=i+un(t.extra)+30;i>65535&&this.ondata(C(11,0,1),null,!1);var f=new n(u);fn(f,0,t,e,s,-1);var h=[f],c=function(){for(var t=0,n=h;t<n.length;t++)r.ondata(null,n[t],!1);h=[]},l=this.d;this.d=0;var p=this.u.length,v=J(t,{f:e,u:s,o:a,t:function(){t.terminate&&t.terminate()},r:function(){if(c(),l){var t=r.u[p+1];t?t.r():r.d=1}l=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,h.push(i),o){var a=new n(16);lt(a,0,134695760),lt(a,4,t.crc),lt(a,8,d),lt(a,12,t.size),h.push(a),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,l&&v.r(),l=1}else l&&c()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(C(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(f=o[i]).f.length+un(f.extra)+(f.o?f.o.length:0);for(var a=new n(e+22),s=0,u=this.u;s<u.length;s++){var f;fn(a,t,f=u[s],f.f,f.u,-f.c-2,r,f.o),t+=46+f.f.length+un(f.extra)+(f.o?f.o.length:0),r+=f.b}hn(a,t,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&C(7);var i={};Kt(t,"",i,r);var o=Object.keys(i),a=o.length,s=0,u=0,f=a,h=Array(a),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){bn(function(){e(t,n)})};bn(function(){p=e});var v=function(){var t=new n(u+22),r=s,e=u-s;u=0;for(var i=0;i<f;++i){var o=h[i];try{var a=o.c.length;fn(t,u,o,o.f,o.u,a);var c=30+o.f.length+un(o.extra),l=u+c;t.set(o.c,l),fn(t,s,o,o.f,o.u,a,u,o.m),s+=16+c+(o.m?o.m.length:0),u=l+a}catch(t){return p(t,null)}}hn(t,s,h.length,e,r),p(null,t)};a||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],f=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,w=f.comment,x=w&&nn(w),b=x&&x.length,z=un(f.extra),k=0==f.level?0:8,M=function(r,e){if(r)l(),p(r,null);else{var i=e.length;h[t]=J(f,{size:g,crc:d.d(),c:e,f:y,m:x,u:m!=n.length||x&&w.length!=b,compression:k}),s+=30+m+z+i,u+=76+2*(m+z)+(b||0)+i,--a||v()}};if(m>65535&&M(C(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,f))}catch(t){M(t,null)}else c.push(zt(e,f,M));else M(null,e)},g=0;g<f;++g)d(g);return l}function gn(t,r){r||(r={});var e={},i=[];Kt(t,"",e,r);var o=0,a=0;for(var s in e){var u=e[s],f=u[0],h=u[1],c=0==h.level?0:8,l=(M=nn(s)).length,p=h.comment,v=p&&nn(p),d=v&&v.length,g=un(h.extra);l>65535&&C(11);var y=c?kt(f,h):f,m=y.length,w=Y();w.p(f),i.push(J(h,{size:f.length,crc:w.d(),c:y,f:M,m:v,u:l!=s.length||v&&p.length!=d,o:o,compression:c})),o+=30+l+g+m,a+=76+2*(l+g)+(d||0)+m}for(var x=new n(a+22),b=o,z=a-o,k=0;k<i.length;++k){var M;fn(x,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);x.set(M.c,M.o+S),fn(x,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return hn(x,o,i.length,z,b),x}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var wn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt(function(t,n){r.ondata(null,t,n)}):(this.i=new St(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=E(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=wn;var xn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=q}return t.prototype.push=function(t,r){var e=this;if(this.onfile||C(5),this.p||C(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var a=0,s=0,u=void 0,f=void 0;this.p.length?t.length?((f=new n(this.p.length+t.length)).set(this.p),f.set(t,this.p.length)):f=this.p:f=t;for(var h=f.length,c=this.c,l=c&&this.d,p=function(){var t,n=ht(f,s);if(67324752==n){a=1,u=s,v.d=null,v.c=0;var r=ft(f,s+6),i=ft(f,s+8),o=2048&r,l=8&r,p=ft(f,s+26),d=ft(f,s+28);if(h>s+30+p+d){var g=[];v.k.unshift(g),a=2;var y,m=ht(f,s+18),w=ht(f,s+22),x=rn(f.subarray(s+30,s+=30+p),!o);4294967295==m?(t=l?[-2]:sn(f,s,d),m=t[0],w=t[1]):l&&(m=-1),s+=d,v.c=m;var b={name:x,compression:i,start:function(){if(b.ondata||C(5),m){var t=e.o[i];t||b.ondata(C(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(x):new t(x,m,w)).ondata=function(t,n,r){b.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(q,!0)}else b.ondata(null,q,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(b.size=m,b.originalSize=w),v.onfile(b)}return"break"}if(c){if(134695760==n)return u=s+=12+(-2==c&&8),a=3,v.c=0,"break";if(33639248==n)return u=s-=4,a=3,v.c=0,"break"}},v=this;s<h-4&&"break"!==p();++s);if(this.p=q,c<0){var d=f.subarray(0,a?u-12-(-2==c&&8)-(134695760==ht(f,u-16)&&4):s);l?l.push(d,!!a):this.k[+(2==a)].push(d)}if(2&a)return this.push(f.subarray(s),r);this.p=f.subarray(s)}r&&(this.c&&C(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=xn;var bn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&C(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},a={},s=function(t,n){bn(function(){e(t,n)})};bn(function(){s=e});for(var u=t.length-22;101010256!=ht(t,u);--u)if(!u||t.length-u>65558)return s(C(13,0,1),null),o;var f=ft(t,u+8);if(f){var h=f,c=ht(t,u+16),l=4294967295==c||65535==h;if(l){var p=ht(t,u-12);(l=101075792==ht(t,p))&&(h=f=ht(t,p+32),c=ht(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=an(t,c,l),u=e[0],h=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);c=g;var m=function(t,n){t?(o(),s(t,null)):(n&&(a[d]=n),--f||s(null,a))};if(!v||v({name:d,size:h,originalSize:p,compression:u}))if(u)if(8==u){var w=t.subarray(y,y+h);if(h<32e4)try{m(null,At(w,new n(p)))}catch(t){m(t,null)}else i.push(Tt(w,{size:p},m))}else m(C(14,"unknown compression type "+u,1),null);else m(null,E(t,y,y+h));else m(null,null)},g=0;g<h;++g)d()}else s(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ht(t,i);--i)(!i||t.length-i>65558)&&C(13);var o=ft(t,i+8);if(!o)return{};var a=ht(t,i+16),s=4294967295==a||65535==o;if(s){var u=ht(t,i-12);(s=101075792==ht(t,u))&&(o=ht(t,u+32),a=ht(t,u+48))}for(var f=r&&r.filter,h=0;h<o;++h){var c=an(t,a,s),l=c[0],p=c[1],v=c[2],d=c[3],g=c[4],y=on(t,c[5]);a=g,f&&!f({name:d,size:p,originalSize:v,compression:l})||(l?8==l?e[d]=At(t.subarray(y,y+p),new n(v)):C(14,"unknown compression type "+l):e[d]=E(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});;
+(function (root) {
+  'use strict';
+  const models = {};
+  function number(value, label, min = 0, max = Infinity, integer = false) {
+    if (value === '' || value === null || value === undefined) throw new Error('Falta: ' + label);
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n)))
+      throw new Error('Revisa ' + label + (integer ? ': usa un entero.' : ': valor fuera de rango.'));
+    return n;
+  }
+  models.tco = function (input) {
+    const years = number(input.years, 'horizonte (1–30 años)', 1, 30, true);
+    const hours = number(input.hours, 'horas/año (1–8.760)', 1, 8760);
+    const power = number(input.power, 'potencia neta de referencia', 0.001, 100000);
+    const load = number(input.load, 'carga media (mayor que 0 y hasta 100 %)', 0.001, 100);
+    const annualEnergy = hours * power * load / 100;
+    const totalHours = hours * years;
+    function technology(raw, title) {
+      const p = {};
+      const fields = {equipment:'equipo', installation:'integración e instalación', infrastructure:'infraestructura y almacenamiento', fuel:'precio del combustible', consumption:'consumo por kWh neto', maintenance:'mantenimiento variable', fixed:'costes fijos anuales', life:'horas entre reposiciones', replacement:'coste de reposición', residual:'valor residual'};
+      for (const [key,label] of Object.entries(fields)) p[key] = number(raw?.[key], title+' · '+label, key==='consumption'?0.000001:key==='life'?1:0);
+      const initial = p.equipment + p.installation + p.infrastructure;
+      if (p.residual > initial) throw new Error(title+': el valor residual no puede superar la inversión inicial de este modelo.');
+      const quantity = annualEnergy * p.consumption;
+      const fuelAnnual = quantity * p.fuel;
+      const maintenanceAnnual = hours * p.maintenance + p.fixed;
+      // Replacements are incurred when the next operating cycle starts. None at the exact horizon end.
+      const replacementCount = Math.max(0, Math.ceil(totalHours / p.life - 1e-10) - 1);
+      if (replacementCount > 10000) throw new Error(title+': revisa las horas entre reposiciones.');
+      const replacementByYear = Array(years).fill(0);
+      for (let k=1; k<=replacementCount; k++) replacementByYear[Math.min(years-1,Math.floor(k*p.life/hours))] += p.replacement;
+      let cumulative = initial;
+      const flows = [{year:0, fuel:0, maintenance:0, replacement:0, residual:0, cost:initial, cumulative}];
+      for (let i=0; i<years; i++) {
+        const residual = i === years-1 ? p.residual : 0;
+        const cost = fuelAnnual + maintenanceAnnual + replacementByYear[i] - residual;
+        cumulative += cost;
+        flows.push({year:i+1,fuel:fuelAnnual,maintenance:maintenanceAnnual,replacement:replacementByYear[i],residual,cost,cumulative});
+      }
+      const breakdown = {initial, fuel:fuelAnnual*years, maintenance:maintenanceAnnual*years, replacement:replacementCount*p.replacement, residual:p.residual};
+      return {initial,quantity,fuelAnnual,maintenanceAnnual,replacementCount,flows,breakdown,total:cumulative,perKwh:cumulative/(annualEnergy*years)};
+    }
+    const hydrogen = technology(input.hydrogen,'Hidrógeno');
+    const diesel = technology(input.diesel,'Grupo electrógeno');
+    const totalKg = hydrogen.quantity * years;
+    const nonFuelH2 = hydrogen.total-hydrogen.breakdown.fuel;
+    const breakEvenPrice = (diesel.total - nonFuelH2) / totalKg;
+    const sensitivity = [0.5,0.75,1,1.25,1.5].map(factor=>({price:Number(input.hydrogen.fuel)*factor,total:nonFuelH2+totalKg*Number(input.hydrogen.fuel)*factor}));
+    return {years,hours,power,load,annualEnergy,totalEnergy:annualEnergy*years,totalHours,hydrogen,diesel,difference:hydrogen.total-diesel.total,breakEvenPrice,sensitivity};
+  };
+  models.cash = function (opening, receipts, payments) {
+    let balance=number(opening,'saldo inicial',0);
+    if (receipts.length!==payments.length) throw new Error('Los periodos de caja no coinciden.');
+    return receipts.map((r,i)=>{
+      const start=balance;
+      const income=r.reduce((s,v)=>s+number(v,'cobro '+(i+1),0),0);
+      const expense=payments[i].reduce((s,v)=>s+number(v,'pago '+(i+1),0),0);
+      balance+=income-expense;
+      return {opening:start,income,expense,net:income-expense,closing:balance};
+    });
+  };
+  models.kit = function(p){
+    const price=number(p.price,'precio neto por kit',0.000001),materials=number(p.materials,'materiales'),hours=number(p.hours,'horas por kit'),hourCost=number(p.hourCost,'coste por hora'),other=number(p.other,'otros costes variables'),fixed=number(p.fixed,'coste fijo mensual');
+    const unitCost=materials+hours*hourCost+other,contribution=price-unitCost;
+    return {unitCost,contribution,margin:contribution/price,breakEven:contribution>0?Math.ceil(fixed/contribution):null};
+  };
+  models.bonus = function(target,gate,rows){
+    const budget=number(target,'incentivo objetivo');
+    let weight=0,score=0;
+    if(!Array.isArray(rows)||!rows.length)throw Error('Añade al menos un objetivo.');
+    for(const r of rows){
+      const w=number(r.weight,'peso del objetivo',0,100),a=number(r.actual,'resultado'),t=number(r.target,'objetivo'),b=number(r.threshold,'umbral');
+      if(!['Sube','Baja'].includes(r.direction))throw Error('Indica la dirección del objetivo.');
+      if((r.direction==='Sube'&&t<=b)||(r.direction==='Baja'&&t>=b))throw Error('El objetivo debe mejorar el umbral en la dirección elegida.');
+      weight+=w;score+=w/100*Math.max(0,Math.min(1,(a-b)/(t-b)));
+    }
+    if(Math.abs(weight-100)>1e-6)throw Error('Los pesos deben sumar 100 %. Ahora suman '+weight+' %.');
+    if(!['Pendiente de revisar','Cumplidas','No cumplidas'].includes(gate))throw Error('Revisa las condiciones de pago.');
+    const potential=budget*score;
+    return {score,potential,payout:gate==='Pendiente de revisar'?null:gate==='Cumplidas'?potential:0};
+  };
+  if(typeof module!=='undefined' && module.exports) module.exports=models;
+  else root.BeazModels=models;
+})(typeof globalThis!=='undefined'?globalThis:this);
+;
+(function(root){
+ 'use strict';
+ const M=typeof module!=='undefined'&&module.exports?require('./models.js'):root.BeazModels;
+ function value(v,label,min=0,max=Infinity){if(v===undefined||v===null||String(v).trim()==='')throw Error('Falta: '+label);const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Revisa: '+label);return n;}
+ const costs={purchase:'compra de pila y control',freight:'transporte de componentes',customs:'aduanas',enclosure:'encapsulado',hours:'horas de ensamblaje y pruebas',hour_cost:'coste por hora',install_hours:'horas de instalación',install_rate:'coste por hora de instalación',travel:'desplazamientos',other:'otros costes directos',contingency:'contingencia'};
+ const numericCosts=Object.keys(costs);
+ function margin(v,price=v.hydrogen_equipment){const c={};for(const k of numericCosts)c[k]=value(v['internal_'+k],costs[k],0,k==='contingency'?100:Infinity);const labor=c.hours*c.hour_cost,installation=c.install_hours*c.install_rate;const direct=c.purchase+c.freight+c.customs+c.enclosure+labor+installation+c.travel+c.other;const reserve=direct*c.contingency/100,cost=direct+reserve,sale=value(price,'precio de venta',.01),contribution=sale-cost;return {direct,reserve,cost,sale,contribution,margin:contribution/sale,labor,installation};}
+ function input(v){
+   const h={},d={},keys=['equipment','installation','infrastructure','fuel','consumption','maintenance','fixed','life','replacement','residual'];
+   for(const k of keys){h[k]=v['hydrogen_'+k];d[k]=v['diesel_'+k];}
+   if(v.infrastructure_mode==='Desglosado')h.infrastructure=['tanks','battery','supply','other'].reduce((sum,k)=>sum+value(v['customer_'+k],{tanks:'depósitos',battery:'batería y auxiliares',supply:'inversión de suministro',other:'otra infraestructura'}[k]),0);
+   else if(v.infrastructure_mode!=='Total V1')throw Error('Elige cómo registrar la infraestructura.');
+   if(v.consumption_mode==='Eficiencia neta PCI')h.consumption=1/(33.3*value(v.hydrogen_efficiency,'eficiencia eléctrica neta PCI',.001,100)/100);
+   else if(v.consumption_mode!=='Consumo específico')throw Error('Elige la base del consumo de H₂.');
+   return {years:v.years,hours:v.hours,power:v.power,load:v.load,hydrogen:h,diesel:d};
+ }
+ function tco(v){return M.tco(input(v));}
+ function scenarios(v){const base=input(v);const life=value(base.hydrogen.life,'intervalo base',1);return [40000,45000].flatMap(price=>[{life:Math.max(1,life/2),label:'Estrés: mitad del intervalo base'},{life,label:'Intervalo base'},{life:30000,label:'Objetivo de desarrollo · no acreditado'}].map(s=>{const r=M.tco({...base,hydrogen:{...base.hydrogen,equipment:price,life:s.life}});let m=null;try{m=margin(v,price);}catch{}return {...s,price,tco:r.hydrogen.total,perKwh:r.hydrogen.perKwh,replacements:r.hydrogen.replacementCount,difference:r.difference,margin:m};}));}
+ function emissions(v,r){
+   if(v.emissions_scope!=='Producción, suministro y uso del combustible'||v.emissions_confirm!=='Factores y límites revisados')throw Error('Define el alcance común y revisa la comparabilidad de los dos factores.');
+   for(const k of ['emissions_h_source','emissions_d_source','emissions_boundary'])if(!String(v[k]||'').trim())throw Error('Documenta las dos fuentes, sus fechas y los límites comunes.');
+   const h=value(v.emissions_hydrogen,'factor de emisiones del H₂'),d=value(v.emissions_diesel,'factor de emisiones del diésel');
+   const hydrogen=r.hydrogen.quantity*r.years*h,diesel=r.diesel.quantity*r.years*d;
+   return {hydrogen,diesel,difference:hydrogen-diesel,hydrogenPerKwh:hydrogen/r.totalEnergy,dieselPerKwh:diesel/r.totalEnergy};
+ }
+ function migrate(raw){if(!raw?.values||String(raw.values._tco_version||'')==='2')return raw;return {...raw,values:{...raw.values,_tco_version:'2',infrastructure_mode:'Total V1',consumption_mode:'Consumo específico',data_status:'Borrador · por validar',life_evidence:'Hipótesis por validar'}};}
+ const api={margin,input,tco,scenarios,emissions,migrate,numericCosts};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BeazTcoV2=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script>
+<script>// Conceptual product illustrations. Surfaces use the same oblique projection.
+function equipment(){
+ const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const louvre=(x,y,w,n,step=5)=>'<g transform="translate('+x+' '+y+')"><rect x="-3" y="-4" width="'+(w+6)+'" height="'+(step*n+5)+'" rx="2" fill="#101c26"/>'+rep(n,i=>'<path d="M0 '+(i*step)+'h'+w+'" stroke="#576574" stroke-width="2"/><path d="M0 '+(i*step+1)+'h'+w+'" stroke="#25374a"/>')+'</g>';
+ const vents='<pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path fill="#263647" d="M0 0h5v5H0z"/><circle cx="2.5" cy="2.5" r="1.8" fill="#0c1724"/></pattern>';
+ const grad=(id,colors,dir='')=>'<linearGradient id="'+id+'" '+dir+'>'+colors.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+ const side=(x,y)=>'matrix(-0.68 .32 0 1 '+x+' '+y+')';
+ const top=(w,d,h,color)=>'<path d="M0 0l'+w+' '+w*.22+' '+d*.68+' -'+d*.32+' -'+w+' -'+w*.22+'z" fill="'+color+'"/>';
+ const foot=(w,d,h)=>'<g transform="translate(0 '+h+')"><g transform="skewY(12.41)"><rect width="'+w+'" height="13" fill="url(#metal)"/><rect y="12" width="'+w+'" height="4" fill="#0b1621"/>'+[.17,.71].map(i=>'<rect x="'+w*i+'" y="4" width="24" height="8" rx="1" fill="#081423" stroke="#637589"/>').join('')+'</g><g transform="'+side(w+.68*d,.22*w-.32*d)+'"><rect width="'+d+'" height="15" fill="#243343"/><path d="M0 2h'+d+'" stroke="#56697d"/></g></g>';
+ const handle=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="4" height="17" rx="1.8" fill="#213445" stroke="#536571"/><circle cx="'+(x+2)+'" cy="'+(y+12)+'" r="1" fill="#bacecf"/>';
+ const tank=(x,y)=>'<g transform="translate('+x+' '+y+')"><rect x="8" y="-7" width="9" height="11" rx="2" fill="#598098"/><path d="M6 -8h14" stroke="#30cabd" stroke-width="4"/><rect width="26" height="115" rx="13" fill="url(#tank)"/><path d="M0 26q13 4 26 0M0 82q13 4 26 0" stroke="#283c52" stroke-width="6" fill="none"/><path d="M0 27q13 4 26 0M0 83q13 4 26 0" stroke="#597385" fill="none"/><text x="12" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#0e6673">H₂</text></g>';
+ return `<svg class="rig" viewBox="0 0 840 212" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>${grad('white','96acba e7f1f2 b8cad5 f1f6fc')}${grad('tank','6195a5 dcf5f0 b2d0d7 355962')}${grad('shade','5e788c 91acbb 506276')}${grad('metal','172b3e 516375 243649')}${grad('yellow','f49a28 ffc449 fbb436 e38a1b')}${grad('end','945624 d5841a a5621d')}${vents}
+ <radialGradient id="shadow"><stop stop-color="#060e17"/><stop offset="1" stop-color="#040f1b" stop-opacity="0"/></radialGradient>
+ <pattern id="floor" width="46" height="18" patternUnits="userSpaceOnUse"><path d="M0 9L23 0L46 9L23 18Z" stroke="#b2dff0" fill="none" stroke-width=".55" opacity=".22"/></pattern><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="black"/><stop offset=".68" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="fg"><rect width="840" height="210" fill="url(#fade)"/></mask>
+ </defs>
+ <rect width="840" height="212" fill="url(#floor)" mask="url(#fg)"/>
+ <ellipse cx="205" cy="163" rx="186" ry="49" fill="url(#shadow)"/><ellipse cx="629" cy="165" rx="157" ry="47" fill="url(#shadow)"/>
+ <g stroke-linejoin="round" stroke-linecap="round">
+ <path d="M58 145l89 -45 212 49-92 47z" stroke="#26dbc2" fill="#0fd4c0" fill-opacity=".06" stroke-opacity=".6"/><path d="M488 148l90 -45 204 48-96 46z" stroke="#f4a633" fill="#f5ae3d" fill-opacity=".05" stroke-opacity=".65"/>
+ <g transform="translate(75 18)"><path d="M6 1L35 7L67 1M36 7V131L-6 122V0" fill="none" stroke="#72889a" stroke-width="4"/>${tank(29,6)}${tank(0,0)}${tank(18,15)}<path d="M-5 127V7L48 20V138ZM-5 49L48 62M-5 107L48 120" fill="none" stroke="#435c70" stroke-width="5"/></g>
+ <g transform="translate(124 52)">${foot(147,106,96)}${top(147,106,0,'#e2ecf0')}
+ <path d="M9 -1l62 -29 139 30M52 -21l145 32" fill="none" stroke="#8fa4b3" stroke-width="1"/>
+ <g transform="matrix(1 .22 0 1 0 0)">
+ <rect width="147" height="96" fill="url(#white)"/><path d="M0 7h147v6H0" fill="#00aa99"/><path d="M0 14h147" stroke="white"/>
+ <path d="M6 1v94M97 1v94M141 1v94" stroke="#81939f"/>
+ <path d="M17 35h5v5l6-5h6l-10 9h-7zM17 46h7l4-4 6 10h-6l-3-5-8 5z" fill="#017e80"/>
+ <text x="37" y="48" fill="#132e43" font-family="Arial,sans-serif" font-weight="900" font-size="10.4" letter-spacing=".25">KINERGY</text>
+ ${handle(89,41)}${handle(101,41)}${louvre(19,73,56,4,4)}
+ <rect x="110" y="21" width="25" height="19" rx="1" fill="#263846"/><rect x="113" y="24" width="18" height="9" rx="1" fill="#1b737e"/><path d="M115 30l4 -2 3 1 4 -4 3 1" fill="none" stroke="#5efbe2"/><circle cx="115" cy="36" r="1.4" fill="#60eec7"/><circle cx="124" cy="56" r="5" fill="#f1b43a"/><circle cx="124" cy="55" r="3" fill="#c84329"/>
+ ${rep(2,i=>'<path d="M8 '+(23+56*i)+'v7M139 '+(23+56*i)+'v7" stroke="#475965" stroke-width="3"/>')}</g>
+ <g transform="${side(219.08,-1.58)}"><rect width="106" height="96" fill="url(#shade)"/><rect y="7" width="106" height="6" fill="#087d79"/>${louvre(12,22,82,13)}<path d="M0 0v95M103 0v95" stroke="#435469" stroke-width="2"/></g></g>
+ <g transform="translate(515 58)">${foot(174,105,83)}${top(174,105,0,'#ffce60')}
+ <g transform="matrix(1 .22 0 1 0 0)"><rect width="174" height="83" fill="url(#yellow)"/>
+ <path d="M1 2h172M2 79h170" stroke="#ffda7b" stroke-width="2"/>
+ <rect x="6" y="7" width="47" height="68" rx="2" fill="#182838"/>${louvre(11,13,37,12)}
+ <rect x="59" y="8" width="64" height="68" rx="3" stroke="#774923" fill="#ffb022"/><rect x="63" y="13" width="55" height="15" fill="url(#mesh)"/>${handle(114,37)}
+ <path d="M61 18v7M61 56v7" stroke="#213143" stroke-width="4"/>
+ <rect x="128" y="7" width="40" height="69" rx="2" fill="#243446"/><rect x="132" y="13" width="32" height="20" fill="#0c1b2a"/><rect x="136" y="16" width="15" height="8" fill="#6b8c8b"/>${rep(4,i=>'<circle cx="'+(136+i*7)+'" cy="28" r="1.5" fill="#8eabc0"/>')}
+ <circle cx="149" cy="48" r="6" fill="#fcc245"/><circle cx="149" cy="47" r="4" fill="#ce3b22"/>
+ <path d="M72 61h23" stroke="#182635" stroke-width="9"/><path d="M75 61h16" stroke="#fff"/>
+ </g><g transform="${side(245.4,4.68)}"><rect width="105" height="83" fill="url(#end)"/><rect x="7" y="5" width="91" height="73" rx="3" fill="url(#mesh)"/>${rep(4,i=>'<path d="M'+(16+24*i)+' 6v71" stroke="#435364" stroke-width="2"/>')}<path d="M4 0v82M101 0v82" stroke="#613f29" stroke-width="2"/></g>
+ <g transform="matrix(1 .22 -.68 .32 13 -2)">${rep(7,i=>'<path d="M0 -'+(4+i*7)+'h44" stroke="#98601e" stroke-width="3"/>')}</g>
+ <path d="M142 6v-13M68 -9v-10" stroke="#232f3e" stroke-width="8"/><path d="M66 -19l81 18" stroke="#111f2c" stroke-width="18"/><path d="M66 -22l81 18" stroke="#52606b" stroke-width="8"/><ellipse cx="147" cy="-1" rx="6" ry="9" fill="#233545"/>
+ <path d="M65 -21v-16l11-5" stroke="#253749" stroke-width="11" fill="none"/><path d="M63 -21v-17l11-5" stroke="#566573" stroke-width="3" fill="none"/>
+ </g>
+ <g fill="none" stroke-width="2"><path d="M318 137L356 145L420 113L489 144L526 134" stroke="#658190" opacity=".55"/>
+ <path class="flow" d="M318 137L356 145L420 113" stroke="#46decd"/><path class="flow" d="M526 134L489 144L420 113" stroke="#ffc052"/></g>
+ <circle cx="420" cy="112" r="24" stroke="#657c8d" fill="#112e45"/><path d="M424 97l-14 17h8l-3 13 15-19h-8z" fill="#fefefe"/>
+ </g></svg>`;
+}
+</script>
+<script>'use strict';
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)],V=BeazTcoV2;
+const formats=new Map();
+const num=(v,d=0)=>{if(!formats.has(d))formats.set(d,new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'}));return formats.get(d).format(Number(v))},
+ eur=(n,d=0)=>num(n,d)+' €',pct=n=>num(n*100,1)+' %',fmt=n=>num(n,Math.min(6,String(Number(Number(n).toFixed(6))).split('.')[1]?.length||0)),
+ esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),set=(id,html)=>$(id).innerHTML=html;
+const icons={folder:'M3 19V5h6l2 3h9v3M3 19l3-8h16l-3 8z',save:'M5 4h12l3 3v13H4V4zM8 4v6h8V4M8 20v-6h8v6',doc:'M5 3h9l5 5v13H5zM13 3v6h6M8 13h8M8 17h6',reset:'M4 10a8.5 8.5 0 1 1 .8 6M4 4v6h6',bars:'M4 20h16M6 16V9M12 16V4M18 16v-5',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',tune:'M3 7h6M13 7h8M3 17h10M17 17h4M9 4h4v6H9zM13 14h4v6h-4z',x:'M6 6l12 12M6 18 18 6'};
+all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[b.dataset.icon]+'"/></svg>'));
+const keys=['equipment','installation','infrastructure','fuel','consumption','maintenance','fixed','life','replacement','residual'],
+ techLabels=['Equipo','Instalación adicional','Infraestructura','Combustible entregado','Consumo por kWh neto','Mantenimiento','Otros costes fijos','Intervalo de reposición','Coste por reposición','Valor residual'],
+ techUnits=['€','€','€','€/kg','kg/kWh','€/h','€/año','h','€','€'],
+ internalLabels=['Pila y control','Transporte','Aduanas','Encapsulado y materiales','Montaje y ensayos','Coste de montaje','Puesta en marcha','Coste de instalación','Viajes y dietas','Otros costes directos','Contingencia'],
+ internalUnits=['€','€','€','€','h','€/h','h','€/h','€','€','%'], infra=['customer_tanks','customer_battery','customer_supply','customer_other'],infraLabels=['Depósitos','Batería y auxiliares','Conexión y suministro inicial','Otras partidas'],
+ obj=(ks,vals,p='')=>Object.fromEntries(ks.map((k,i)=>[p+k,vals[i]]));
+const base={years:5,hours:2000,power:10,load:60,infrastructure_mode:'Desglosado',consumption_mode:'Consumo específico',
+ ...obj(keys,[45000,10000,15000,10,.06,.4,1000,10000,20000,0],'hydrogen_'),...obj(keys,[5000,2000,1000,1.5,.32,.6,500,6000,3500,0],'diesel_'),
+ ...obj(V.numericCosts,[24000,1200,800,2000,24,35,8,40,600,200,10],'internal_'),...obj(infra,[9000,4000,2000,0]),exposure:'',fx:20,target:25};
+const presets={excel:{...base,reference:'Ejemplo del Excel',scope:'El cliente asume los depósitos, la batería y la conexión. Precios y consumos ficticios.'},
+ intensive:{...base,reference:'Uso intensivo',scope:'El emplazamiento ya dispone de depósitos y conexión compatibles. Se añade una batería. Precios y consumos ficticios.',hours:3600,load:80,customer_tanks:0,customer_supply:0,hydrogen_installation:3000,hydrogen_fuel:6,hydrogen_consumption:.065,diesel_fuel:2.5},
+ backup:{...base,reference:'Respaldo ocasional',scope:'Servicio de respaldo con infraestructura nueva. Precios y consumos ficticios. Verificar autonomía y arranque.',hours:300,load:75,hydrogen_consumption:.07,diesel_consumption:.34}};
+let fuelTest=null;
+let v,origin,dirty=false,fict=true,view='compare',axis='hours',chart='line',r=null,drag=null,geometry=null,displayError='',kind='intensive';
+const def={years:[1,30,1],hours:[1,8760],power:[.001,100000],load:[.001,100],hydrogen_equipment:[.01],hydrogen_life:[1],diesel_life:[1],hydrogen_consumption:[.000001],diesel_consumption:[.000001],internal_contingency:[0,100],target:[0,99.999],fx:[-100],exposure:[0,100]};
+function input(k,u,n){
+ const [a,b,s]=def[k]||[0];
+ return '<div class="num"><input aria-label="'+esc(n)+'" data-key="'+k+'" type="number" '+(k==='exposure'?'placeholder="—"':'required')+' min="'+a+'" '+(b!==undefined?'max="'+b+'"':'')+' step="'+(s||'any')+'"><span>'+u+'</span></div>';
+}
+const field=(k,n,u)=>'<div class="field"><label>'+n+'</label>'+input(k,u,n)+'</div>';
+function slide(k,n,u,a,b,step,fill){
+ return '<div class="slide"><label><span>'+n+'</span>'+input(k,u,n)+'</label><input aria-label="'+n+' · ajustar" data-slider="'+k+'" style="--fill:'+(fill||'#00897c')+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'"><div class="bounds"><span>'+fmt(a)+'</span><span>'+fmt(b)+'</span></div></div>';
+}
+const priceControl=slide('hydrogen_equipment','Precio del equipo H₂','€',100,100000,100,'#284f72'),
+ parts=()=>infra.reduce((s,k)=>s+Number(v[k]),0),
+ techUnit=(i,d)=>d?techUnits[i].replace('kg','L'):techUnits[i];
+function setup(){
+ set('control','<div class="flex full"><h2>Condiciones de uso</h2><button data-go="data">Ver datos →</button></div>'+
+ slide('hours','Horas de uso','h/año',1,8760,1)+slide('load','Carga media','%',1,100,1)+slide('hydrogen_fuel','Hidrógeno entregado','€/kg',0,20,.05)+slide('diesel_fuel','Diésel entregado','€/L',0,5,.01,'#d98a25')+priceControl+
+ '<div class="fields">'+field('power','Potencia neta','kW')+field('years','Horizonte','años')+'</div><div class="wash full flex" id="energy"></div><p class="hint full" id="controlNote"></p>');
+ set('neg','<div class="flex full"><h2>Simular la oferta</h2><button id="testFx">Probar +20 %</button></div>'+priceControl+
+ slide('target','Margen objetivo','%',0,70,.5)+field('exposure','Compra expuesta al won','%')+slide('fx','Variación del coste en euros','%',-40,60,1)+
+ '<p class="muted full">El cambio solo afecta a la parte expuesta de la compra de pila y control. Si el precio ya está actualizado, usa 0 % de variación. El +20 % es una hipótesis.</p><div class="wash full" id="fxNote"></div>');
+ set('costs','<h2>Costes internos por equipo</h2><p class="muted">Incluye aquí el trabajo cubierto por el precio del equipo. En la comparativa, la instalación adicional recoge solo lo que el cliente paga aparte.</p><div class="fields">'+V.numericCosts.map((k,i)=>field('internal_'+k,internalLabels[i],internalUnits[i])).join('')+'</div>');
+ set('data','<div class="dual"><section class="card"><h2>Costes para el cliente</h2><div class="fields">'+field('years','Horizonte','años')+field('hours','Uso anual','h/año')+field('power','Potencia neta','kW')+field('load','Carga media','%')+'</div><table><thead><tr><th>Concepto</th><th class="teal">Hidrógeno</th><th class="ochre">Diésel</th></tr></thead><tbody>'+
+ keys.map((k,i)=>'<tr><td>'+techLabels[i]+'</td><td>'+(i===2?'<b id="infrastructure"></b>':input('hydrogen_'+k,techUnit(i,false),techLabels[i]+' de H₂'))+'</td><td>'+input('diesel_'+k,techUnit(i,true),techLabels[i]+' de diésel')+'</td></tr>').join('')+
+ '</tbody></table><h3>Infraestructura adicional de H₂</h3><p class="muted">Incluye solo la inversión nueva. Si el cliente ya dispone de una partida compatible, indica 0.</p><div class="fields">'+infra.map((k,i)=>field(k,infraLabels[i],'€')).join('')+'</div></section>'+
+ '<div class="stack"><section class="card"><h2>Identificación del caso</h2><label>Referencia visible en el informe<input type="text" data-key="reference" maxlength="90"></label><label>Alcance y fuentes visibles en el informe<textarea rows="3" maxlength="850" data-key="scope"></textarea></label><p class="note">Los ejemplos son ficticios. Documenta la fecha y el alcance de cada oferta. Verifica la potencia neta, el consumo a la carga elegida y la vida entre reposiciones.</p><button id="newCase" class="link">Empezar un caso en blanco →</button></section>'+
+ '<section class="card"><h2>Cómo se calcula</h2><h3>1. Igualar el servicio</h3><p>La energía anual es la potencia neta × carga media × horas de uso. Comprueba autonomía, disponibilidad, auxiliares y pérdidas de conversión en el mismo punto de entrega. El consumo específico se mantiene fijo al cambiar la carga. Sustitúyelo por el medido para cada condición.</p><h3>2. Sumar los costes del cliente</h3><p>Equipo, instalación e infraestructura, más energía × consumo específico × precio entregado, mantenimiento por hora, costes anuales y reposiciones. Se descuenta el valor residual al cierre. El coste por kWh divide este total entre toda la energía neta.</p><p>La reposición se imputa al arrancar el siguiente ciclo. Si la vida se agota justo al terminar el horizonte, queda fuera del cálculo.</p><h3>3. Comparar con la oferta</h3><p>El precio de paridad del equipo H₂ iguala el coste total de ambas opciones. El precio mínimo interno divide el coste con contingencia entre uno menos el margen objetivo sobre ventas. Se mantienen constantes los demás datos.</p><p class="muted">Euros constantes sin IVA recuperable. Se excluyen financiación, descuento, impuestos, ayudas, emisiones y costes de parada. El margen de contribución excluye gastos generales que no se hayan imputado.</p><button class="primary" data-go="compare">Volver a la comparativa →</button></section></div></div>');
+}
+function sync(except){
+ for(const el of all('[data-key]'))if(el!==except)el.value=v[el.dataset.key]??'';
+ for(const el of all('[data-slider]')){
+  const x=v[el.dataset.slider];el.value=x===''?el.min:x;
+  el.style.setProperty('--progress',(100*(el.value-el.min)/(el.max-el.min))+'%');
+ }
+ $('infrastructure').textContent=infra.every(k=>v[k]!==''&&v[k]>=0)?eur(parts(),2):'—';
+}
+function start(data,k='custom',example=true){
+ fuelTest=null;kind=k;v={...data};origin={...v};fict=example;dirty=false;$('preset').value=k;
+ sync();tab('compare');
+}
+function changed(except){if(fuelTest!==null&&Math.abs(v.hydrogen_fuel-fuelTest-.1)>1e-7)fuelTest=null;dirty=true;sync(except);render()}
+function tab(name){
+ view=name;for(const id of ['compare','map','offer','data'])$(id).hidden=id!==name;
+ const split=['compare','map'].includes(name);$('control').hidden=!split;$('workspace').classList.toggle('split',split);
+ all('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===name);b.setAttribute('aria-pressed',String(b.dataset.tab===name))});render();
+}
+const legend='<div class="legend"><span class="tech"><i class="dot teal"></i>Hidrógeno</span><span class="tech"><i class="dot" style="color:#d98a25"></i>Diésel</span></div>',
+ metric=(label,value,hint)=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+hint+'</small></div>',
+ light=(n)=>Math.abs(n)<.005?0:n;
+function sentence(x){
+ const n=light(x.difference);
+ return n===0?'Mismo coste total':(n<0?'Ahorro con H₂':'Sobrecoste del H₂')+' de '+eur(Math.abs(n),Math.abs(n)<10?2:0)+(x.diesel.total>0?' · '+pct(Math.abs(n)/x.diesel.total):'');
+}
+function techBox(t,title){return '<div><h3><i class="dot"></i>'+title+'</h3><strong>'+eur(t.total)+'</strong><span class="sub">'+num(t.perKwh,3)+' €/kWh</span></div>'}
+function hero(){
+ if(!$('hero').querySelector('svg'))set('hero',equipment()+'<div id="dual"></div>');
+ set('dual','<div class="splitCosts">'+techBox(r.hydrogen,'Pila de hidrógeno')+techBox(r.diesel,'Grupo diésel')+'</div><div class="flex verdict '+(r.difference>0?'d':'')+'"><b>'+sentence(r)+'</b><span class="sub">'+fmt(r.years)+(r.years===1?' año':' años')+' · '+fmt(r.totalEnergy)+' kWh netos</span></div>');
+}
+function thresholds(){
+ const d=+v.diesel_fuel+r.difference/(r.diesel.quantity*r.years),h=r.breakEvenPrice;
+ return metric('H₂ de equilibrio',h<0?'Sin paridad':num(h,3)+' €/kg',h<0?'Incluso con H₂ gratis, el diésel cuesta menos.':'Por debajo de ese precio, gana el H₂.')+
+ metric('Diésel de equilibrio',d<0?'Siempre gana H₂':num(d,3)+' €/L',d<0?'Incluso con diésel gratis.':'Por encima de ese precio, gana el H₂.')+
+ metric('Reposiciones',r.hydrogen.replacementCount+' H₂ · '+r.diesel.replacementCount+' diésel',fmt(r.totalHours)+' h de uso total. Solo se repone si hay otro ciclo.');
+}
+function detail(x){
+ const names=['Inversión inicial','Combustible','Mantenimiento y fijos','Reposiciones','Valor residual (−)','Coste total','Coste por kWh'];
+ const amounts=t=>[t.initial,t.breakdown.fuel,t.breakdown.maintenance,t.breakdown.replacement,-t.breakdown.residual,t.total,t.perKwh],h=amounts(x.hydrogen),d=amounts(x.diesel);
+ return '<table><thead><tr><th>Partida</th><th class="teal">Hidrógeno</th><th class="ochre">Diésel</th><th>H₂ − diésel</th></tr></thead><tbody>'+names.map((n,i)=>'<tr class="'+(i===5?'total':'')+'"><td>'+n+'</td>'+[h[i],d[i],h[i]-d[i]].map(a=>'<td>'+eur(a||0,i===6?3:0)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function curve(x,w=710,H=184){
+ const W=Math.max(285,w),l=W<440?51:69,rgt=W-11,t=14,bt=H-28,Y=x.years,h=x.hydrogen.flows,d=x.diesel.flows;
+ const high=Math.max(1,...[...d,...h].map(a=>a.cumulative)),base=10**Math.floor(Math.log10(high/4)),step=Math.ceil(high/4/base)*base;
+ const y=a=>bt-a/(step*4)*(bt-t),px=i=>l+i*(rgt-l)/Y;
+ let g='';
+ for(let i=0;i<=4;i++){
+  let n=i*step,p=y(n);g+='<path d="M'+l+' '+p+'H'+rgt+'" stroke="#dce4ec" stroke-dasharray="3 4"/><text text-anchor="end" x="'+(l-8)+'" y="'+(p+4)+'">'+(n>=1e6?fmt(n/1e6)+' M':n>=1000?fmt(n/1000)+' k':fmt(n))+' €</text>';
+ }
+ const every=Math.max(1,Math.ceil(Y*56/(rgt-l)));
+ for(let i=0;i<=Y;i++)if(i===Y||i%every===0&&Y-i>=every||!i)g+='<text text-anchor="'+(!i?'start':i===Y?'end':'middle')+'" x="'+px(i)+'" y="'+(bt+21)+'">'+(!i?'Inicio':'Año '+i)+'</text>';
+ const paths=(a,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.7" stroke-linejoin="round" points="'+a.map((f,i)=>px(i)+','+y(f.cumulative)).join(' ')+'"/>'+a.map((f,i)=>'<circle cx="'+px(i)+'" cy="'+y(f.cumulative)+'" r="'+(Y<15?4:2.3)+'" fill="'+c+'" stroke="white" stroke-width="1.4"/>').join('');
+ return '<svg role="img" aria-label="Coste acumulado al cierre de cada año en euros" class="graph curve" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+g+paths(d,'#da871c')+paths(h,'#008d81')+'</svg>';
+}
+function showChart(){
+ $('chartTitle').textContent=chart==='line'?'Coste acumulado':'Coste por partida';
+ if(chart==='detail'){set('chart',detail(r));return}
+ const width=$('chart').clientWidth;
+ set('chart',legend+curve(r,width,matchMedia('(min-width:871px) and (max-height:850px)').matches?158:width<450?168:185)+'<div class="hint" id="readout"></div>');
+ const show=i=>{const h=r.hydrogen.flows[i],d=r.diesel.flows[i];$('readout').textContent=(i?'Año '+i:'Inicio')+'   ·   H₂  '+eur(h.cumulative)+'   /   Diésel  '+eur(d.cumulative)+(h.replacement||d.replacement?'   ·   Incluye reposición':'')};
+ const svg=$('chart').querySelector('svg'),l=width<440?51:69;
+ svg.onpointermove=e=>show(clamp(Math.round((e.clientX-svg.getBoundingClientRect().left-l)*r.years/(width-l-11)),0,r.years));
+ svg.onpointerleave=()=>show(r.years);show(r.years);
+}
+const floorCent=n=>Math.floor(n*100+1e-7)/100,ceilCent=n=>Math.ceil(n*100-1e-7)/100;
+function mapSVG(x,data,mode,w=720,bounds){
+ const W=Math.max(w,286),H=w<500?305:350,L=42,R=W-14,T=34,B=H-50,hrs=mode==='hours',
+ maxX=bounds?.maxX??(hrs?8760:Math.max(5,Math.ceil(data.diesel_fuel*1.4))),minX=hrs?1:0,
+ maxY=bounds?.maxY??Math.max(12,Math.ceil(data.hydrogen_fuel*1.35/4)*4),
+ X=a=>L+(a-minX)/(maxX-minX)*(R-L),Y=a=>B-clamp(a,0,maxY)/maxY*(B-T),dotX=X(hrs?data.hours:data.diesel_fuel),dotY=Y(data.hydrogen_fuel);
+ const pts=[];
+ if(hrs){
+  // Keep all changes of replacement count at their exact boundaries.
+  const jumps=new Set();
+  for(const life of [+data.hydrogen_life,+data.diesel_life]){
+   const count=Math.floor(maxX*x.years/life);if(count>1500)throw Error('Intervalo demasiado corto para dibujar el mapa. Revisa las horas de reposición.');
+   for(let n=1;n<=count;n++){const a=n*life/x.years;if(a>=minX&&a<maxX)jumps.add(a)}
+  }
+  const points=new Set([1,8760,+data.hours,...jumps]);for(let k=1;k<400;k++)points.add(1+8759*(k/400)**2);
+  const limit=a=>V.tco({...data,hours:a}).breakEvenPrice;
+  [...points].sort((a,b)=>a-b).forEach(a=>{pts.push([a,limit(a)]);if(jumps.has(a))pts.push([a,limit(a+.000001)])});
+ }else{
+  const slope=x.diesel.quantity/x.hydrogen.quantity,at=z=>x.breakEvenPrice+(z-data.diesel_fuel)*slope;
+  pts.push([0,at(0)],[maxX,at(maxX)])
+ }
+ let path='';
+ for(let i=0;i<pts.length;i++){
+  const [a,b]=pts[i];
+  if(i){
+   const [pa,pb]=pts[i-1];
+   for(const y of (b>pb?[0,maxY]:[maxY,0]))if((pb-y)*(b-y)<0)path+=' L'+X(pa+(a-pa)*(y-pb)/(b-pb))+' '+Y(y);
+  }
+  path+=(i?' L':'M')+X(a)+' '+Y(b);
+ }
+ let grid='<text x="'+L+'" y="17">Precio del H₂ (€/kg)</text><text x="'+(L+R)/2+'" y="'+(H-6)+'" text-anchor="middle">'+(hrs?'Horas de uso al año':'Diésel entregado (€/L)')+'</text>';
+ const nx=hrs?(w<500?3:6):(w<500?4:5);
+ for(let i=0;i<=nx;i++){const a=i===0?minX:maxX*i/nx,p=X(a);grid+='<path d="M'+p+' '+T+'V'+B+'" stroke="#fff" opacity=".9"/><text text-anchor="'+(i===nx?'end':i?'middle':'start')+'" x="'+p+'" y="'+(B+18)+'">'+fmt(a)+'</text>'}
+ for(let i=0;i<=4;i++){const a=i*maxY/4,p=Y(a);grid+='<path d="M'+L+' '+p+'H'+R+'" stroke="#fff"/><text text-anchor="end" x="'+(L-8)+'" y="'+(p+4)+'">'+fmt(a)+'</text>'}
+ const marker='<path d="M'+L+' '+dotY+'H'+dotX+'V'+B+'" stroke="#18374b" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/><circle cx="'+dotX+'" cy="'+dotY+'" r="16" fill="#132f46" opacity=".14"/><circle cx="'+dotX+'" cy="'+dotY+'" r="8" stroke-width="3" stroke="white" fill="#10293f"/>';
+ return {html:'<svg role="img" aria-label="Mapa de ahorro. El punto oscuro representa el caso seleccionado." class="graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" fill="#ffe8c6"/><path d="'+path+' L'+R+' '+B+' H'+L+'Z" fill="#9fe4d9"/>'+grid+'<path d="'+path+'" stroke="#288c82" stroke-width="2" fill="none"/>'+marker+'</svg>',L,R,T,B,W,H,minX,maxX,maxY};
+}
+const mapLegend='<div class="legend"><span class="tech"><i class="dot teal"></i>Gana el H₂</span><span class="tech"><i class="dot" style="color:#da871c"></i>Gana el diésel</span><span class="tech"><i class="dot" style="color:#10293f"></i>Tu caso</span></div>';
+function showMap(){
+ const h=axis==='hours';
+ try{
+  geometry=mapSVG(r,v,axis,$('terrain').clientWidth,drag);
+  set('terrain',geometry.html+mapLegend);
+ }catch(e){geometry=null;set('terrain','<p class="note">'+esc(e.message)+'</p>')}
+ set('mapRead','<strong class="'+(r.difference<=0?'h':'d')+'">'+sentence(r)+'</strong><span>'+fmt(v.hydrogen_fuel)+' €/kg · '+(h?fmt(v.hours)+' h/año':fmt(v.diesel_fuel)+' €/L')+'</span>');
+ set('thresholds',thresholds());
+ set('why','<h2>'+(h?'¿Por qué hay saltos?':'¿Cómo negociar el suministro?')+'</h2><p>'+(h?'Cada salto indica una reposición. Con el intervalo introducido, el H₂ empieza a necesitar la primera al superar '+fmt(+v.hydrogen_life/r.years)+' h/año y el diésel al superar '+fmt(+v.diesel_life/r.years)+' h/año.':'Las horas, el consumo y el equipo permanecen fijos. Pide precios de ambos combustibles en el punto de entrega e incluye transporte y cantidades mínimas.')+'</p><p class="muted">En este caso se consumen '+fmt(r.hydrogen.quantity)+' kg de H₂ o '+fmt(r.diesel.quantity)+' L de diésel al año. La frontera muestra la igualdad de costes dentro de la escala.</p>');
+}
+function mapMove(e){
+ if(!drag)return;
+ const {L,R,T,B,W,H,minX,maxX,maxY}=drag,rect=$('terrain').querySelector('svg').getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+ const abscissa=minX+clamp((x-L)/(R-L),0,1)*(maxX-minX);
+ if(axis==='hours')v.hours=Math.round(abscissa);else v.diesel_fuel=Number(abscissa.toFixed(2));
+ v.hydrogen_fuel=Number((maxY*clamp((B-y)/(B-T),0,1)).toFixed(2));changed();
+}
+$('terrain').onpointerdown=e=>{if(!geometry||!r||!e.target.closest('svg'))return;drag=geometry;$('terrain').setPointerCapture(e.pointerId);mapMove(e)};
+$('terrain').onpointermove=mapMove;
+$('terrain').onlostpointercapture=()=>{drag=null};
+function deal(x,data){
+ const b=V.margin(data),has=data.exposure!==''&&data.exposure!=null;
+ if(data.target===''||data.target<0||data.target>99.999||!Number.isFinite(+data.target))throw Error('Introduce un margen objetivo entre 0 y menos del 100 %.');
+ if(has&&(data.exposure<0||data.exposure>100||!Number.isFinite(+data.exposure)||data.fx===''||data.fx< -100||!Number.isFinite(+data.fx)))throw Error('Revisa la exposición (0–100 %) y la variación del coste (desde −100 %).');
+ const impact=has?data.internal_purchase*(data.exposure/100)*(data.fx/100):0,
+ m=V.margin({...data,internal_purchase:+data.internal_purchase+impact}),goal=1-data.target/100,
+ floor=ceilCent(m.cost/goal),cap=floorCent(m.sale-x.difference),legal=ceilCent(Math.max(.01,+data.hydrogen_residual-x.hydrogen.initial+m.sale)),lo=Math.max(floor,legal);
+ return {b,m,impact,floor,cap,has,lo,ok:cap>=lo};
+}
+function band(a,b,p){
+ const W=Math.max(280,$('corridor').clientWidth-56),L=8,R=W-8,min=Math.min(a,b,p),max=Math.max(a,b,p),span=Math.max(300,max-min),left=Math.max(0,min-.15*span),right=max+.15*span,
+ X=x=>L+(x-left)/(right-left)*(R-L),color=b>=a?'#4be5c8':'#ffb45f';
+ return '<svg class="graph" aria-label="Precio de oferta y límites de negociación" viewBox="0 0 '+W+' 87"><path d="M'+L+' 37H'+R+'" stroke="#426073" stroke-width="9" stroke-linecap="round"/><path d="M'+X(a)+' 37H'+X(b)+'" stroke="'+color+'" stroke-width="9"/>'+[a,b].map(x=>'<path d="M'+X(x)+' 26v22" stroke="'+color+'" stroke-width="2.5"/>').join('')+'<circle cx="'+X(p)+'" cy="37" r="7.5" fill="#fff" stroke="#19364a" stroke-width="2"/><text x="'+clamp(X(p),50,W-50)+'" y="15" text-anchor="middle" style="fill:#fff;font-weight:600">Oferta actual</text><text x="'+L+'" y="69" style="fill:#d1e6ed">'+(a<=b?'Mínimo':'Paridad')+' '+eur(Math.min(a,b))+'</text><text text-anchor="end" x="'+R+'" y="69" style="fill:#d1e6ed">'+(a<=b?'Paridad':'Mínimo')+' '+eur(Math.max(a,b))+'</text></svg>';
+}
+function offer(){
+ let s;
+ try{s=deal(r,v)}catch(e){set('corridor','<h2>Faltan datos internos</h2><p>'+esc(e.message)+'</p>');set('comparison','Revisa el coste del equipo y las condiciones del margen.');set('fxNote','Completa la simulación.');return}
+ const {b,m,floor,cap,lo,impact,has,ok}=s,inside=m.sale>=lo&&m.sale<=cap;
+ const totalKg=r.hydrogen.quantity*r.years,limit=r.breakEvenPrice+(m.sale-lo)/totalKg,remaining=m.sale-r.difference-lo,
+       line=limit<0?'El coste de las demás partidas ya supera al diésel, incluso si el combustible fuese gratis.':'Con el equipo a '+eur(lo,2)+', el H₂ entregado puede costar hasta <b>'+num(limit,3)+' €/kg</b> para igualar al diésel.',
+       stress='<div class="stress"><div><h3>¿Qué precio de H₂ admite la oferta?</h3><p>'+line+'</p><p class="muted">Ahora cuesta '+fmt(v.hydrogen_fuel)+' €/kg. Cada 0,10 €/kg suma '+eur(totalKg*.1,2)+' en '+r.years+(r.years===1?' año.':' años.')+(remaining>=0&&remaining<totalKg*.1?' Esa subida agotaría el margen de negociación.':'')+'</p></div><button class="primary" id="stress">'+(fuelTest===null?'Probar +0,10 €/kg':'Volver a '+fmt(fuelTest)+' €/kg')+'</button></div>';
+ const description=cap<.01?'Incluso con el equipo de H₂ gratis, el resto de costes '+(cap<0?'supera al diésel en '+eur(-cap)+'.':'iguala al diésel.')+' Revisa el coste de suministro y la infraestructura.':
+ ok?(inside?'La oferta cumple el margen objetivo y cuesta lo mismo o menos que el diésel.':m.sale<lo?'Para cubrir el margen faltan '+eur(lo-m.sale,2)+' en el precio del equipo.':'El cliente alcanzaría la paridad con un descuento de '+eur(m.sale-cap,2)+'.'):
+ 'Faltan '+eur(lo-cap,2)+' entre ambos límites. Para cerrar esa distancia hay que reducir costes o documentar otras ventajas para el cliente.';
+ const stat=(n,c)=>'<div><div class="sub">'+n+'</div><strong>'+c+'</strong></div>';
+ set('corridor','<div class="micro">Uso interno · '+(has?'Compra revisada':'Compra base, sin ajuste de divisa')+'</div><h2>'+(ok?'Hay espacio para negociar':'No hay un precio que cumpla ambos objetivos')+'</h2><p>'+description+'</p><div class="bandStats">'+stat('Mínimo de Kinergy',eur(lo,2))+stat('Oferta al cliente',eur(m.sale,Number.isInteger(m.sale)?0:2))+stat('Máximo a paridad',cap<.01?'Inviable':eur(cap,2))+'</div>'+
+ (cap>=.01?band(lo,cap,m.sale):'')+'<p class="sub">'+(ok?'Intervalo de '+eur(cap-lo,2)+'. Al precio mínimo, el ahorro del cliente sería de '+eur(Math.max(0,m.sale-r.difference-lo),2)+' en '+r.years+(r.years===1?' año.':' años.'):'A la tarifa mínima faltaría justificar '+eur(Math.max(0,lo-m.sale+r.difference)/r.years,2)+' al año en valor adicional.')+'</p>'+
+ (lo>floor?'<p>El valor residual y el precio positivo limitan el mínimo aplicable.</p>':'')+
+ '<div class="buttons"><button class="inverse" data-price="'+lo+'">Probar mínimo</button>'+(ok?'<button class="inverse" data-price="'+floorCent((lo+cap)/2)+'">Probar punto medio</button>':'')+'<button class="inverse" data-go="map">Ver mapa →</button></div>');
+ const row=(n,a,b,st='')=>'<tr class="'+st+'"><td>'+n+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
+ set('comparison',stress+'<h2>Margen por equipo</h2><table><thead><tr><th>Concepto</th><th>Compra base</th><th>Con variación</th></tr></thead><tbody>'+
+ [['Compra de pila y control',+v.internal_purchase,+v.internal_purchase+impact],['Coste con contingencia',b.cost,m.cost],['Contribución',b.contribution,m.contribution],['Margen sobre ventas',b.margin,m.margin],['Precio mínimo al '+fmt(v.target)+' %',ceilCent(b.cost/(1-v.target/100)),floor]].map(([n,a,c],i)=>row(n,i===3?pct(a):eur(a,2),has?(i===3?pct(c):eur(c,2)):'—',i===3?'total':'')).join('')+'</tbody></table><p class="muted">El coste del cliente solo cambia cuando modificas la oferta o los importes que paga. El máximo a paridad supone que el cliente compara ambos costes totales, sin valorar otras ventajas.</p>');
+ set('fxNote',has?'Cambio del coste por equipo<br><strong>'+(impact>0?'+':'')+eur(m.cost-b.cost,2)+'</strong><br>Incluye la contingencia del '+fmt(v.internal_contingency)+' %.':'Exposición pendiente. Se usa la compra base. «Probar +20 %» simula que la mitad de la compra está expuesta si dejas la casilla vacía.');
+}
+function render(){
+ $('badge').textContent=fict?(dirty?'Ejemplo modificado':'Ejemplo ficticio'):'Caso por validar';
+ displayError='';r=null;
+ try{
+  if(v.hydrogen_equipment===''||v.hydrogen_equipment<.01)throw Error('Necesitas un precio positivo para el equipo de H₂.');
+  r=V.tco(v);if(!Number.isFinite(r.difference)||!Number.isFinite(r.breakEvenPrice))throw Error('Revisa la magnitud de las entradas.');
+ }catch(e){displayError=e.message;r=null}
+ $('error').hidden=!!r;$('error').textContent=displayError+' Completa los datos y usa 0 cuando corresponda.';
+ $('report').disabled=!r;$('curves').hidden=!r;$('metrics').hidden=!r;
+ set('energy',r?'<span>Energía neta anual</span><strong>'+num(r.annualEnergy,Number.isInteger(r.annualEnergy)?0:2)+' kWh</strong>':'Pendiente de datos');
+ $('controlNote').textContent='Confirma el consumo a la carga elegida. El modelo mantiene constantes los consumos por kWh.';
+ if(!r){
+  set('hero','<div style="padding:24px"><h2>Comparación pendiente</h2><p>Revisa los campos de uso y los costes de ambas alternativas.</p><button class="inverse" data-go="data">Revisar datos</button></div>');
+  set('terrain','<button class="primary" data-go="data">Revisar datos</button>');for(const k of ['mapRead','thresholds','why','comparison','fxNote'])set(k,'');
+  set('corridor','<button class="inverse" data-go="data">Completar los datos del cliente →</button>');return;
+ }
+ if(view==='compare'){hero();showChart();set('metrics',thresholds())}
+ if(view==='map')showMap();
+ if(view==='offer')offer();
+}
+
+// Read a private copy locally. No network, macros, formulas or automatic persistence.
+function xlsx(bytes){
+ let size=0;
+ const files=fflate.unzipSync(bytes,{filter:f=>{
+  if(!/^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(f.name))return false;
+  size+=f.originalSize;if(size>8000000)throw Error('El libro supera el tamaño de la plantilla.');return true;
+ }});
+ const xml=path=>{
+  if(!files[path])throw Error('Falta una hoja de la plantilla.');
+  const source=fflate.strFromU8(files[path]);if(/<!DOCTYPE/i.test(source))throw Error('Formato XML incompatible.');
+  const doc=new DOMParser().parseFromString(source,'application/xml');if(doc.querySelector('parsererror'))throw Error('El archivo no es un Excel válido.');return doc;
+ };
+ const tags=(doc,n)=>Array.from(doc.getElementsByTagNameNS('*',n)),strings=files['xl/sharedStrings.xml']?tags(xml('xl/sharedStrings.xml'),'si').map(el=>el.textContent):[],
+ rels=tags(xml('xl/_rels/workbook.xml.rels'),'Relationship'),sheets=tags(xml('xl/workbook.xml'),'sheet');
+ function sheet(name){
+  const s=sheets.find(el=>el.getAttribute('name')===name),id=s&&[...s.attributes].find(a=>a.localName==='id')?.value,
+   path=rels.find(el=>el.getAttribute('Id')===id)?.getAttribute('Target');
+  if(!path)throw Error('Se necesita la hoja '+name+' de Kinergy-TCO.xlsx.');
+  const cells=Object.fromEntries(tags(xml(path.startsWith('/')?path.slice(1):'xl/'+path),'c').map(el=>[el.getAttribute('r'),el]));
+  return (address,ratio=1)=>{
+   const c=cells[address];if(!c)return '';
+   if(tags(c,'f').length)throw Error('Pega un valor en '+name+' '+address+' en lugar de una fórmula.');
+   const t=c.getAttribute('t'),raw=tags(c,'v')[0]?.textContent??'';
+   if(ratio===0)return t==='s'?strings[+raw]||'':t==='inlineStr'?c.textContent:raw;
+   if(raw==='')return '';
+   if(t&&t!=='n'||!Number.isFinite(+raw))throw Error('Revisa '+name+' '+address+'. Escribe un número.');
+   return Number((+raw*ratio).toPrecision(14));
+  }
+ }
+ const d=sheet('Datos'),m=sheet('Margen');
+ if(!d('B14',0).startsWith('Equipo')||!m('B8',0).startsWith('Compra')||!d('B28',0).startsWith('Depósitos'))throw Error('La disposición difiere de la plantilla Kinergy-TCO.xlsx.');
+ const z={years:d('C7'),hours:d('C8'),power:d('C9'),load:d('C10',100),reference:d('C5',0),scope:[d('F28',0),d('F29',0)].join(' '),target:m('C19',100),exposure:m('F8',100),fx:m('F9',100)};
+ keys.forEach((k,i)=>{if(i!==2)z['hydrogen_'+k]=d('C'+(i+14));z['diesel_'+k]=d('D'+(i+14))});
+ infra.forEach((k,i)=>z[k]=d('C'+(28+i)));
+ V.numericCosts.forEach((k,i)=>z['internal_'+k]=m('C'+(8+i),i===10?100:1));
+ return {values:z,example:/ejemplo|fictici/i.test(z.reference+' '+z.scope)};
+}
+function normalize(o){
+ const data=o.values;if(!data||typeof data!=='object')throw Error('Faltan los datos del caso.');
+ const z={infrastructure_mode:'Desglosado',consumption_mode:'Consumo específico'};
+ for(const k of Object.keys(base)){
+  if(k in z)continue;
+  const a=data[k];
+  if(a==null||String(a).trim()===''){z[k]='';continue}
+  if(!['number','string'].includes(typeof a)||!Number.isFinite(+a))throw Error('Se esperaba un valor numérico en '+k+'.');
+  z[k]=+a;
+ }
+ z.reference=String(data.reference||data.case||'').slice(0,90);z.scope=String(data.scope||'').slice(0,850);
+ if(data.infrastructure_mode==='Total V1')Object.assign(z,obj(infra,[0,0,0,z.hydrogen_infrastructure]));
+ if(data.consumption_mode==='Eficiencia neta PCI'){
+  const e=+data.hydrogen_efficiency;
+  if(!(e>=.001&&e<=100))throw Error('Completa la eficiencia neta de la versión 2.');
+  z.hydrogen_consumption=1/(33.3*e/100);
+ }
+ z.hydrogen_infrastructure=0;
+ return z;
+}
+async function openFile(f){
+ if(!f)return;
+ try{
+  if(f.size>4500000)throw Error('Elige un archivo de la plantilla inferior a 4,5 MB.');
+  let raw;
+  if(/\.xlsx$/i.test(f.name))raw=xlsx(new Uint8Array(await f.arrayBuffer()));
+  else {
+   raw=JSON.parse(await f.text());
+   if(raw.schema!==1||!['kinergy-simulador','kinergy-tco'].includes(raw.project))throw Error('Selecciona un JSON del simulador o de la calculadora TCO.');
+   if(raw.project==='kinergy-tco')raw=V.migrate(raw);
+  }
+  const data=normalize(raw);start(data,'custom',raw.example===true);
+  if(!r)tab('data');
+  modal('Caso importado','<p>Los datos se han leído en este dispositivo. Revisa los supuestos antes de presentar resultados.</p>'+(raw.project==='kinergy-tco'?'<p>Se han importado los costes y el uso. La eficiencia se convierte a consumo cuando corresponde. Completa el margen objetivo y la exposición en Oferta interna.</p>':'')+'<button class="primary" data-done>Revisar el caso</button>');
+ }catch(e){modal('No se ha cambiado el caso','<p>Usa Kinergy-TCO.xlsx o un JSON guardado desde las herramientas TCO de Kinergy.</p><p class="note">'+esc(e.message)+'</p>')}
+}
+function download(name,body,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function saveFile(){
+ download('Kinergy-caso-interno.json',JSON.stringify({schema:1,project:'kinergy-simulador',example:fict,values:{...v,hydrogen_infrastructure:infra.some(k=>v[k]==='')?'':parts()}},null,2),'application/json');dirty=false;
+}
+function modal(title,body){
+ $('dialogTitle').textContent=title;set('inside',body);if(!$('dialog').open)$('dialog').showModal();
+}
+function confirmChange(next){
+ if(!dirty){next();return}
+ modal('¿Cambiar de caso?','<p>Los cambios se conservan solo en esta pestaña. Puedes guardar una copia privada con los costes internos antes de continuar.</p><div class="buttons"><button class="solid" id="saveNext">Guardar y seguir</button><button id="skipSave">Continuar sin guardar</button><button data-done>Cancelar</button></div>');
+ $('skipSave').onclick=()=>{$('dialog').close();next()};
+ $('saveNext').onclick=()=>{saveFile();$('dialog').close();next()};
+}
+// Only these customer-facing fields cross into the report.
+function forClient(){
+ const publicData={reference:v.reference,scope:v.scope,years:v.years,power:v.power,load:v.load,hours:v.hours,infrastructure_mode:'Desglosado',consumption_mode:'Consumo específico'};
+ for(const k of [...infra,...keys.flatMap(key=>['hydrogen_'+key,'diesel_'+key])])publicData[k]=v[k];
+ publicData.hydrogen_infrastructure=parts();
+ return publicData;
+}
+function reportMarkup(data,demo){
+ const x=V.tco(data),status=demo?'Simulación ficticia':'Simulación por validar',reference=esc(data.reference||'Comparativa de energía'),
+ stamp='<div class="flex bar"><b>KINERGY &nbsp; / &nbsp; TCO</b><span>'+status+' &nbsp; · &nbsp; '+new Date().toLocaleDateString('es-ES')+'</span></div>',
+ tech=keys.map((key,i)=>'<tr><td>'+techLabels[i]+'</td>'+['hydrogen_','diesel_'].map((p,j)=>'<td>'+fmt(data[p+key])+' '+techUnit(i,j)+'</td>').join('')+'</tr>').join(''),
+ ass='Potencia neta '+fmt(data.power)+' kW &nbsp; · &nbsp; Carga '+fmt(data.load)+' % &nbsp; · &nbsp; '+fmt(data.hours)+' h/año &nbsp; · &nbsp; '+fmt(x.years)+(x.years===1?' año':' años')+' &nbsp; · &nbsp; '+fmt(x.totalEnergy)+' kWh netos';
+ return '<article>'+stamp+'<h1>'+reference+'</h1><p>'+ass+'</p><div class="dark"><div class="splitCosts">'+techBox(x.hydrogen,'Pila de hidrógeno')+techBox(x.diesel,'Grupo diésel')+'</div><h2>'+sentence(x)+'</h2></div>'+
+ '<h2>Coste acumulado</h2>'+legend+curve(x,680,177)+'<h2>Desglose del coste total</h2>'+detail(x)+
+ '<p class="muted">Los importes por partida se muestran redondeados. El ahorro o sobrecoste se calcula respecto al grupo diésel.</p><p class="note">'+(x.breakEvenPrice<0?'Con estos datos, incluso a 0 €/kg el coste del H₂ supera al diésel.':'El coste total se iguala con el H₂ a '+num(x.breakEvenPrice,3)+' €/kg, manteniendo los demás valores.')+' Verifica consumo, reposiciones y precios entregados antes de decidir.</p></article>'+
+ '<article>'+stamp+'<h1>Supuestos y alcance</h1><p>'+ass+'</p><p class="scope">'+esc(data.scope||'Alcance y fuentes pendientes de documentar.')+'</p>'+
+ '<table><thead><tr><th>Partida</th><th>Hidrógeno</th><th>Diésel</th></tr></thead><tbody>'+tech+
+ '<tr><td>Consumo anual</td><td>'+fmt(x.hydrogen.quantity)+' kg</td><td>'+fmt(x.diesel.quantity)+' L</td></tr><tr><td>Reposiciones en el periodo</td><td>'+x.hydrogen.replacementCount+'</td><td>'+x.diesel.replacementCount+'</td></tr></tbody></table>'+
+ '<p class="muted">Infraestructura de H₂ incluida en la tabla. '+infra.map((k,i)=>infraLabels[i]+' '+eur(data[k],2)).join(' · ')+'.</p><h2>Condiciones de paridad</h2>'+mapLegend+mapSVG(x,data,'diesel',650).html+
+ '<p class="muted">El coste total suma inversión, combustible, mantenimiento, costes fijos y reposiciones, y descuenta el valor residual. Solo se repone al iniciar un ciclo nuevo. Euros constantes sin IVA recuperable, financiación, descuento, impuestos, ayudas ni costes de parada. Se supone la misma energía neta y el mismo servicio. Comprueba autonomía, carga y disponibilidad.</p></article>';
+}
+const reportCSS='article{max-width:780px;margin:16px auto;background:white;padding:25px 34px;overflow-wrap:anywhere}article .bar{border-bottom:2px solid #008776;color:#14625d;font-size:12px;padding-bottom:9px;margin-bottom:15px}article h1{font-size:25px}article h2{margin:16px 0 8px;font-size:17px}article .dark{background:#10293f;padding:16px}article .dark h2{text-align:center;border-top:1px solid #ffffff42;margin:0;padding-top:12px}article .splitCosts strong{font-size:29px}article .graph:not(.curve){width:100%;height:222px}article .scope{white-space:pre-wrap;font-size:13px}article td,article th{padding:6px 4px}article p{font-size:13px}article .muted{font-size:12px}article .total td{padding:8px 4px}@page{size:A4;margin:12mm}@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}article{margin:0;padding:0;break-after:page}article:last-child{break-after:auto}tr,.graph,.dark{break-inside:avoid}article .graph:not(.curve){height:210px}}@media screen and (max-width:620px){article{padding:14px}article .splitCosts strong{font-size:20px}article .graph:not(.curve){height:auto}article .curve{height:auto}}';
+const style=document.createElement('style');style.textContent=reportCSS;document.head.append(style);
+function reportDialog(){
+ if(!r)return;
+ const pub=forClient(),html=reportMarkup(pub,fict);
+ modal('Informe para el cliente','<p>Incluye la comparativa, el desglose, el mapa de precios y los supuestos. Se excluyen los costes y márgenes de Kinergy.</p><div class="note">Comprueba el texto que recibirá el cliente.<p><b>'+esc(pub.reference||'Comparativa de energía')+'</b><br>'+esc(pub.scope||'Alcance y fuentes pendientes de documentar.')+'</p></div><div class="buttons"><button id="pdf" class="primary">Imprimir o guardar PDF</button><button class="solid" id="html">Descargar HTML</button><button data-done>Cancelar</button></div>');
+ $('pdf').onclick=()=>{$('dialog').close();set('print',html);window.print()};
+ $('html').onclick=()=>{download('Kinergy-informe-cliente.html','<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Kinergy · Comparativa de energía</title><style>'+document.querySelector('style').textContent+reportCSS+'</style></head><body>'+html+'</body></html>','text/html;charset=utf-8');$('dialog').close()};
+}
+function printPrepare(){set('print',r?reportMarkup(forClient(),fict):'<p>Faltan datos. Completa la comparativa antes de emitir el informe.</p>')}
+window.addEventListener('beforeprint',printPrepare);
+window.addEventListener('afterprint',()=>set('print',''));
+setup();
+document.addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.key||el.dataset.slider;if(!k)return;
+ v[k]=el.type==='number'||el.type==='range'?(el.value===''?'':+el.value):el.value;
+ changed(el);
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const a=el.dataset;
+ if(a.tab||a.go){tab(a.tab||a.go);if(a.go)window.scrollTo(0,0)}
+ if(a.axis){axis=a.axis;all('[data-axis]').forEach(b=>b.classList.toggle('on',b===el));render()}
+ if(a.chart){chart=a.chart;all('[data-chart]').forEach(b=>b.classList.toggle('on',b===el));render()}
+ if(a.price){v.hydrogen_equipment=+a.price;changed()}
+ if(el.id==='stress'){
+  if(fuelTest===null){fuelTest=+v.hydrogen_fuel;v.hydrogen_fuel=Number((fuelTest+.1).toFixed(10))}else{v.hydrogen_fuel=fuelTest;fuelTest=null}changed();
+ }
+ if('done' in a)$('dialog').close();
+});
+$('testFx').onclick=()=>{if(v.exposure==='')v.exposure=50;v.fx=20;changed()};
+$('open').onclick=()=>confirmChange(()=>$('file').click());
+$('file').onchange=e=>{openFile(e.target.files?.[0]);e.target.value=''};
+$('save').onclick=()=>{modal('Guardar caso interno','<p>El JSON incluye costes internos y márgenes. Guárdalo para volver a abrirlo en este simulador. Para compartir resultados, usa «Informe cliente».</p><button class="primary" id="confirmSave">Descargar caso privado</button>');$('confirmSave').onclick=()=>{saveFile();$('dialog').close()}};
+$('report').onclick=reportDialog;
+$('close').onclick=()=>$('dialog').close();
+$('preset').onchange=e=>{const k=e.target.value;$('preset').value=kind;confirmChange(()=>start(presets[k],k))};
+$('reset').onclick=()=>confirmChange(()=>start(origin,kind,fict));
+$('newCase').onclick=()=>confirmChange(()=>{start(normalize({values:{}}),'custom',false);tab('data');window.scrollTo(0,0)});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('resize',()=>{if(!drag)render()});
+start(presets.intensive,'intensive');
+</script></body></html>
